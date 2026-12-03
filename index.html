@@ -1179,6 +1179,31 @@
     box-shadow: 0 12px 28px rgba(232,255,71,0.4);
   }
   .auth-submit:active { transform: scale(0.98); }
+  .auth-link {
+    display: block; width: 100%; background: none; border: none;
+    margin-top: 14px; font-family: 'Inter', sans-serif; font-size: 13px;
+    color: rgba(255,255,255,0.55); cursor: pointer; text-decoration: underline;
+  }
+  .auth-link:hover { color: var(--accent); }
+  #db-banner {
+    position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px);
+    z-index: 10000; max-width: 560px; margin: 0 auto;
+    background: rgba(40,20,10,0.96); border: 1px solid rgba(255,107,53,0.6);
+    border-radius: 14px; padding: 14px 16px; font-family: 'Inter', sans-serif;
+    font-size: 13px; line-height: 1.45; color: #f0f0f0; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  #db-banner.hidden { display: none; }
+  #db-banner b { color: #ff9a6b; }
+  #db-banner ol { margin: 8px 0 10px 18px; padding: 0; }
+  #db-banner a { color: var(--accent); }
+  #db-banner .db-actions { display: flex; gap: 8px; }
+  #db-banner button {
+    flex: 1; height: 38px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 13px;
+  }
+  #db-banner .db-retry { background: var(--accent); color: #0a0a0a; }
+  #db-banner .db-close { background: rgba(255,255,255,0.1); color: #f0f0f0; }
+  .wo-prev { display: block; font-size: 12px; color: #8fd0ff; margin: -2px 0 8px; }
   .auth-error {
     font-size: 12px;
     font-weight: 500;
@@ -4321,6 +4346,7 @@ function wo_renderExercises() {
       </div>
       <div class="wo-sets-body" id="wo-sets${ei}" style="display:${open ? 'block' : 'none'}">
         <span class="wo-target">Ціль: ${ex.note}</span>
+        ${typeof wo_prevLabel === 'function' ? wo_prevLabel(ei) : ''}
         ${setsHtml}
       </div>
     </div>`;
@@ -4439,12 +4465,85 @@ async function initAuth() {
     document.getElementById('auth-screen').classList.remove('hidden');
   }
   sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_IN' && session?.user) onLogin(session.user);
+    if (event === 'PASSWORD_RECOVERY') { showResetBox(); return; }
+    if (event === 'SIGNED_IN' && session?.user && !recoveryMode) onLogin(session.user);
     if (event === 'SIGNED_OUT') onLogout();
   });
 }
 
+// ── PASSWORD RECOVERY ─────────────────────────────────────
+let recoveryMode = /type=recovery/.test(location.hash);
+
+async function authForgot() {
+  const email = document.getElementById('auth-email').value.trim();
+  const errEl = document.getElementById('auth-error');
+  if (!email) { errEl.style.color = '#ff4f4f'; errEl.textContent = 'Введіть email у поле вище, і натисніть ще раз'; return; }
+  const btn = document.getElementById('auth-forgot-btn');
+  btn.disabled = true; btn.textContent = 'Надсилаємо...';
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: location.origin + location.pathname
+  });
+  btn.disabled = false; btn.textContent = 'Забули пароль?';
+  if (error) { errEl.style.color = '#ff4f4f'; errEl.textContent = error.message; return; }
+  errEl.style.color = '#44ff88';
+  errEl.textContent = 'Лист надіслано! Відкрийте посилання з листа на цьому ж пристрої.';
+}
+
+function showResetBox() {
+  recoveryMode = true;
+  document.getElementById('profile-screen').classList.add('hidden');
+  document.getElementById('auth-screen').classList.remove('hidden');
+  document.querySelector('#auth-screen .auth-box').style.display = 'none';
+  document.getElementById('reset-box').style.display = '';
+}
+
+async function resetSubmit() {
+  const p1 = document.getElementById('reset-pass1').value;
+  const p2 = document.getElementById('reset-pass2').value;
+  const errEl = document.getElementById('reset-error');
+  errEl.style.color = '#ff4f4f';
+  if (p1.length < 6) { errEl.textContent = 'Пароль має містити щонайменше 6 символів'; return; }
+  if (p1 !== p2) { errEl.textContent = 'Паролі не збігаються'; return; }
+  const btn = document.getElementById('reset-submit-btn');
+  btn.disabled = true; btn.textContent = '...';
+  const { data, error } = await sb.auth.updateUser({ password: p1 });
+  btn.disabled = false; btn.textContent = 'Зберегти пароль';
+  if (error) { errEl.textContent = error.message; return; }
+  recoveryMode = false;
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('reset-box').style.display = 'none';
+  document.querySelector('#auth-screen .auth-box').style.display = '';
+  showToast('✓ Пароль змінено');
+  if (data?.user) onLogin(data.user);
+}
+
+// ── DB HEALTH CHECK (free-tier pause) ─────────────────────
+async function checkBackend(manual = false) {
+  const banner = document.getElementById('db-banner');
+  let ok = false;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(SUPABASE_URL + '/rest/v1/', {
+      headers: { apikey: SUPABASE_KEY }, signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    ok = res.status < 500;
+  } catch (e) {
+    ok = !navigator.onLine ? null : false;
+  }
+  if (ok === null) return true; // no internet at all: not the DB's fault
+  if (ok) {
+    banner.classList.add('hidden');
+    if (manual) { showToast('✓ База працює'); setTimeout(() => location.reload(), 800); }
+  } else {
+    banner.classList.remove('hidden');
+  }
+  return ok;
+}
+
 async function onLogin(user) {
+  if (recoveryMode) { currentUser = user; showResetBox(); return; }
   currentUser = user;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('user-email').textContent = user.email;
@@ -4614,6 +4713,7 @@ async function saveWorkoutToSupabase() {
   } catch (e) {
     showToast('⚠️ Помилка збереження');
     console.error(e);
+    checkBackend();
   }
 }
 
@@ -4626,8 +4726,52 @@ const _origOpenWorkout = openWorkout;
 window.openWorkout = function(phase, dayId) {
   wo_curPhase = phase;
   wo_curDayId = dayId;
+  wo_prev = {};
   _origOpenWorkout(phase, dayId);
+  loadPrevWeights();
 };
+
+// ── LAST-TIME WEIGHTS ─────────────────────────────────────
+let wo_prev = {}; // ei -> { date, sets: [{kg, reps}] }
+
+async function loadPrevWeights() {
+  if (!currentUser || !wo_curData) return;
+  const data = wo_curData;
+  const { data: rows, error } = await sb.from('workouts')
+    .select('date, created_at, workout_sets(exercise_name, set_number, weight_kg, reps, completed)')
+    .eq('user_id', currentUser.id)
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(40);
+  if (error || !rows || wo_curData !== data) return;
+
+  data.exercises.forEach((ex, ei) => {
+    if (!(ex.kg > 0)) return;
+    for (const w of rows) {
+      const sets = (w.workout_sets || [])
+        .filter(s => s.exercise_name === ex.n && s.completed && s.weight_kg > 0)
+        .sort((a, b) => a.set_number - b.set_number);
+      if (!sets.length) continue;
+      wo_prev[ei] = { date: w.date, sets: sets.map(s => ({ kg: +s.weight_kg, reps: s.reps })) };
+      for (let si = 0; si < ex.sets; si++) {
+        const k = `${ei}-${si}`;
+        if (wo_setKg[k] !== undefined) continue; // user already typed something
+        const src = sets[Math.min(si, sets.length - 1)];
+        wo_setKg[k] = +src.weight_kg;
+      }
+      break;
+    }
+  });
+  if (Object.keys(wo_prev).length) wo_renderExercises();
+}
+
+function wo_prevLabel(ei) {
+  const p = wo_prev[ei];
+  if (!p) return '';
+  const [y, m, d] = p.date.split('-');
+  const sets = p.sets.map(s => s.reps ? `${s.kg}×${s.reps}` : `${s.kg}`).join(', ');
+  return `<span class="wo-prev">Минулого разу (${d}.${m}): ${sets} кг</span>`;
+}
 
 const _origCloseWorkout = closeWorkout;
 window.closeWorkout = async function() {
@@ -5438,7 +5582,7 @@ function showToast(msg) {
 }
 
 // ── INIT ──────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => initAuth());
+document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth(); });
 </script>
 
 <!-- PROFILE SETUP SCREEN -->
@@ -5536,7 +5680,37 @@ document.addEventListener('DOMContentLoaded', () => initAuth());
       <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
     </div>
     <button class="auth-submit" id="auth-submit-btn" onclick="authSubmit()">Увійти</button>
+    <button class="auth-link" id="auth-forgot-btn" onclick="authForgot()">Забули пароль?</button>
     <div class="auth-error" id="auth-error"></div>
+  </div>
+  <div class="auth-box" id="reset-box" style="display:none">
+    <div class="auth-logo">НОВИЙ <span style="color:var(--accent)">ПАРОЛЬ</span></div>
+    <div class="auth-sub">Придумайте новий пароль (мінімум 6 символів)</div>
+    <div class="auth-field">
+      <label>Новий пароль</label>
+      <input type="password" id="reset-pass1" placeholder="••••••••" autocomplete="new-password">
+    </div>
+    <div class="auth-field">
+      <label>Повторіть пароль</label>
+      <input type="password" id="reset-pass2" placeholder="••••••••" autocomplete="new-password">
+    </div>
+    <button class="auth-submit" id="reset-submit-btn" onclick="resetSubmit()">Зберегти пароль</button>
+    <div class="auth-error" id="reset-error"></div>
+  </div>
+</div>
+
+<!-- DB PAUSED BANNER -->
+<div id="db-banner" class="hidden">
+  <div><b>⚠️ База даних не відповідає</b></div>
+  <div id="db-banner-text">Найімовірніше, безкоштовна база Supabase «заснула» після кількох днів без активності. Тренування зараз не збережуться.</div>
+  <ol>
+    <li>Відкрийте <a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">supabase.com/dashboard</a> і увійдіть.</li>
+    <li>Виберіть проєкт і натисніть <b>Restore project</b>.</li>
+    <li>Зачекайте 2–3 хвилини і натисніть «Перевірити ще раз».</li>
+  </ol>
+  <div class="db-actions">
+    <button class="db-retry" onclick="checkBackend(true)">Перевірити ще раз</button>
+    <button class="db-close" onclick="document.getElementById('db-banner').classList.add('hidden')">Закрити</button>
   </div>
 </div>
 
