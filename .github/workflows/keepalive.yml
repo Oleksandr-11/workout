@@ -14,4 +14,4 @@ jobs:
             'https://zgxrerjhkzduutipbnng.supabase.co/rest/v1/workouts?select=id&limit=1' \
             -H 'apikey: sb_publishable_06o0DOR9CXNOVqGc2rjChw_Fh8HPptI')
           echo "HTTP $code"
-          [ "$code" -lt 500 ]
+          [ "$code" -ge 200 ] && [ "$code" -lt 500 ]
