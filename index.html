@@ -1361,6 +1361,64 @@
   .td-locked b { color: var(--text); }
   .wo-cancel-wo { display: block; margin: 4px auto 120px; background: none; border: none; color: #ff7b7b; font-size: 13px; cursor: pointer; padding: 8px; }
   .nav-wk { font-size: 10px; opacity: .6; font-weight: 500; }
+  /* ── supersets ── */
+  .ss-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, #b46bff, #ff6b35); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 0 14px rgba(180,107,255,0.45); }
+  .ss-icon.sm { width: 24px; height: 24px; font-size: 12px; border-radius: 7px; }
+  .ss-head { display: flex; gap: 10px; align-items: center; margin: 14px 0 0; padding: 10px 12px; border-radius: 16px 16px 0 0;
+    background: linear-gradient(90deg, rgba(180,107,255,0.18), rgba(255,107,53,0.10)); border: 1px solid rgba(180,107,255,0.45); border-bottom: none; font-family: 'Inter', sans-serif; }
+  .ss-head b { display: block; color: #e2c8ff; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; }
+  .ss-head span { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .wo-ex-card.ss-card { border-color: rgba(180,107,255,0.45) !important; border-radius: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; border-top-width: 0 !important; }
+  .wo-ex-card.ss-card.ss-first { border-top-width: 1px !important; }
+  .wo-ex-card.ss-card.ss-last { border-radius: 0 0 16px 16px !important; margin-bottom: 12px !important; }
+  .wo-ex-card.ss-card .wo-ex-num { background: rgba(180,107,255,0.15); color: #d6b3ff; }
+  .td-seg-btn.ss { border-color: rgba(180,107,255,0.45); }
+  .td-seg-btn.ss.on { background: linear-gradient(135deg, #b46bff, #ff6b35); color: #fff; border-color: transparent; }
+  .td-seg.scroll { display: flex; overflow-x: auto; }
+  .td-seg.scroll .td-seg-btn { min-width: 112px; flex-shrink: 0; }
+  .ss-badge { display: inline-block; font-size: 12px; font-weight: 700; color: #e2c8ff; background: rgba(180,107,255,0.14); border: 1px solid rgba(180,107,255,0.4);
+    border-radius: 8px; padding: 3px 8px; margin-bottom: 6px; }
+  .ss-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0 3px 10px; border-left: 2px solid rgba(180,107,255,0.5); margin-left: 4px; }
+  .ss-line span:last-child { color: rgba(255,255,255,0.55); white-space: nowrap; }
+  /* ── stage builder ── */
+  .nav-btn.stage-add { color: var(--accent); }
+  .st-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .td-btn.danger { color: #ff7b7b; }
+  .se-letter { width: 40px; height: 40px; border-radius: 12px; background: rgba(232,255,71,0.12); color: var(--accent); font-weight: 800; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .se-day-tools, .se-item-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .se-day-tools button, .se-item-tools button { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.75); font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .se-day-tools button:disabled, .se-item-tools button:disabled { opacity: .3; }
+  .se-day-tools button.danger, .se-item-tools button.danger { color: #ff7b7b; }
+  .se-items { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .se-item { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-family: 'Inter', sans-serif; }
+  .se-item-main b { display: block; color: var(--text); font-size: 14px; }
+  .se-item-main span { font-size: 12px; color: rgba(255,255,255,0.55); }
+  .se-item-tools { margin-top: 8px; }
+  .se-ss { background: linear-gradient(135deg, rgba(180,107,255,0.10), rgba(255,107,53,0.05)); border-color: rgba(180,107,255,0.4); }
+  .se-ss-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .se-ss-head b { color: #e2c8ff; font-size: 14px; } .se-ss-head span:last-child { font-size: 12px; color: rgba(255,255,255,0.55); }
+  .se-ss-line { font-size: 13px; color: var(--text); padding: 3px 0 3px 10px; border-left: 2px solid rgba(180,107,255,0.5); margin-left: 12px; }
+  .se-ss-line span { color: rgba(255,255,255,0.5); font-size: 12px; }
+  .se-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .se-add { height: 42px; border-radius: 12px; border: 1.5px dashed rgba(232,255,71,0.45); background: rgba(232,255,71,0.05); color: var(--accent);
+    font-weight: 700; font-size: 13px; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .se-add.ss { border-color: rgba(180,107,255,0.55); background: rgba(180,107,255,0.08); color: #d6b3ff; }
+  .se-cardio { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .se-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.8); cursor: pointer; }
+  .se-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .se-steps { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.6; padding-left: 18px; margin: 10px 0; }
+  .se-steps a { color: var(--accent); }
+  .se-sql { max-height: 160px; overflow: auto; font-size: 10.5px; line-height: 1.4; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px; color: #b8f0c0; white-space: pre-wrap; }
+  .ie-member { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(180,107,255,0.06); border: 1px solid rgba(180,107,255,0.25); }
+  .ie-member-h { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .ie-x { width: 36px; height: 36px; border-radius: 10px; border: none; background: rgba(255,68,68,0.12); color: #ff7b7b; cursor: pointer; flex-shrink: 0; }
+  #itemed { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.65); display: flex; align-items: flex-end; justify-content: center; }
+  #itemed.hidden { display: none; }
+  #addex .sheet-box { max-height: 92vh; overflow-y: auto; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -3067,6 +3125,10 @@
   <div id="today-week"></div>
 </div>
 
+<!-- CUSTOM STAGE VIEW / EDITOR -->
+<div id="stage-view" class="section"><div id="stage-view-body"></div></div>
+<div id="stage-edit" class="section"><div id="stage-edit-body"></div></div>
+
 <!-- WEEKLY REPORTS -->
 <div id="reports" class="section">
   <div class="prog-block" style="margin-bottom:16px">
@@ -4279,7 +4341,7 @@ function parseISO(str) { const [y, m, d] = str.split('-').map(Number); return ne
 function fmtKg(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
 // Mapping: section → main group
 const SECTION_GROUP = {
-  today: 'today', reports: 'today', settings: 'today',
+  today: 'today', reports: 'today', settings: 'today', 'stage-view': 'train', 'stage-edit': 'train',
   progress: 'progress', myworkouts: 'progress',
   schedule: 'plan', progression: 'plan', nutrition: 'plan',
   phase1: 'train', phase2: 'train', phase3: 'train', trainstats: 'train'
@@ -4926,7 +4988,7 @@ function exKind(ex) {
 function timedUnit(ex) { return /хв/.test(ex.note) ? 'хв' : 'сек'; }
 function timedDefault(ex) { const m = ex.note.match(/(\d+)\s*(сек|хв)/) || ex.note.match(/(\d+)/); return m ? parseInt(m[1]) : ''; }
 function findExByName(name) {
-  for (const ph of [1, 2, 3]) for (const d of ['A', 'B', 'C', 'D']) {
+  for (const ph of Object.keys(WORKOUT_DATA)) for (const d of Object.keys(WORKOUT_DATA[ph])) {
     const ex = WORKOUT_DATA[ph][d].exercises.find(e => e.n === name);
     if (ex) return { ex, phase: ph, day: d };
   }
@@ -4934,8 +4996,8 @@ function findExByName(name) {
 }
 function timedUnitByName(name) { const f = findExByName(name); return f ? timedUnit(f.ex) : 'хв'; } // unknown = cardio added by the user
 function targetReps(key, phase) {
-  for (const d of ['A', 'B', 'C', 'D']) {
-    const ex = WORKOUT_DATA[phase]?.[d]?.exercises.find(e => exKey(e.n) === key);
+  for (const d of Object.keys(WORKOUT_DATA[phase] || {})) {
+    const ex = WORKOUT_DATA[phase][d].exercises.find(e => exKey(e.n) === key);
     if (ex) return ex.reps;
   }
   return 0;
@@ -4953,13 +5015,13 @@ let myHistory = null; // workouts (newest first) with workout_sets, cardio_sessi
 async function loadHistory(force = false) {
   if (!currentUser) return [];
   if (myHistory && !force) return myHistory;
-  const { data, error } = await sb.from('workouts')
-    .select('id, date, created_at, phase, day_id, day_name, duration_seconds, feeling, workout_sets(exercise_name, set_number, weight_kg, reps, is_time_based, completed), cardio_sessions(cardio_type, duration_minutes, completed)')
-    .eq('user_id', currentUser.id)
-    .order('date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(300);
+  const cols = 'id, date, created_at, phase, day_id, day_name, duration_seconds, feeling, workout_sets(exercise_name, set_number, weight_kg, reps, is_time_based, completed), cardio_sessions(cardio_type, duration_minutes, completed)';
+  const q = c => sb.from('workouts').select(c).eq('user_id', currentUser.id)
+    .order('date', { ascending: false }).order('created_at', { ascending: false }).limit(300);
+  let { data, error } = await q(stageCol ? cols + ', stage_id' : cols);
+  if (error && stageCol) { stageCol = false; ({ data, error } = await q(cols)); }
   if (error) { console.warn('[history]', error.message); return myHistory || []; }
+  (data || []).forEach(w => { if (w.stage_id) w.phase = 's:' + w.stage_id; });
   myHistory = data || [];
   return myHistory;
 }
@@ -4985,7 +5047,7 @@ function recommend(ex, phase, weekInPhase, hist) {
   if (!(ex.kg > 0)) return null;
   const plan = planKgForWeek(ex, weekInPhase || 1);
   const sessions = exerciseSessions(key, hist || []);
-  if (!sessions.length) return { kg: plan, why: `план, тиждень ${weekInPhase || 1}`, dir: 'plan' };
+  if (!sessions.length) return { kg: plan, why: /→/.test(ex.note) ? `план, тиждень ${weekInPhase || 1}` : 'стартова вага', dir: 'plan' };
   const last = sessions[0];
   const work = Math.max(...last.sets.filter(x => x.completed).map(x => +x.weight_kg));
   const step = EX_STEP[key] || 2.5;
@@ -5023,6 +5085,7 @@ function readDraft() {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
     if (!d || !currentUser || d.uid !== currentUser.id) return null;
     if (Date.now() - d.ts > 36 * 3600 * 1000) { clearDraft(); return null; }
+    if (!WORKOUT_DATA[d.phase] || !WORKOUT_DATA[d.phase][d.dayId]) return null;
     return d;
   } catch (e) { return null; }
 }
@@ -5042,10 +5105,12 @@ async function saveWorkoutToSupabase() {
     const feeling = document.getElementById('wo-feeling').value;
     const elapsed = wo_running ? Math.floor((Date.now() - wo_t0) / 1000) : wo_elapsed;
 
-    const { data: workout, error: wErr } = await sb.from('workouts').insert({
-      user_id: currentUser.id, date: dateVal, phase: wo_curPhase, day_id: wo_curDayId,
-      day_name: wo_curData.name, duration_seconds: elapsed, feeling
-    }).select().single();
+    const wRow = {
+      user_id: currentUser.id, date: dateVal, phase: isCustomStage(wo_curPhase) ? null : wo_curPhase, day_id: wo_curDayId,
+      day_name: isCustomStage(wo_curPhase) ? `${stageName(wo_curPhase)} · ${wo_curData.name}` : wo_curData.name, duration_seconds: elapsed, feeling
+    };
+    if (isCustomStage(wo_curPhase)) wRow.stage_id = wo_curPhase.slice(2);
+    const { data: workout, error: wErr } = await sb.from('workouts').insert(wRow).select().single();
     if (wErr) throw wErr;
     workoutId = workout.id;
 
@@ -5182,8 +5247,9 @@ window.wo_renderExercises = function() {
   wo_curData.exercises.forEach((ex, ei) => {
     if (!ex.custom) return;
     const body = document.getElementById('wo-sets' + ei);
-    if (body) body.insertAdjacentHTML('beforeend', `<button class="wo-rm-ex" onclick="removeCustomExercise(${ei})">✕ Прибрати вправу</button>`);
+    if (body && (!ex.ss || ex.ssIdx === ex.ssLen - 1)) body.insertAdjacentHTML('beforeend', `<button class="wo-rm-ex" onclick="removeCustomExercise(${ei})">✕ ${ex.ss ? 'Прибрати суперсет' : 'Прибрати вправу'}</button>`);
   });
+  decorateSupersets();
   document.getElementById('wo-ex-list').insertAdjacentHTML('beforeend', '<button class="wo-add-ex" onclick="openAddExercise()">＋ Додати вправу</button><button class="wo-cancel-wo" onclick="confirmCancelActive()">Скасувати тренування</button>');
 };
 
@@ -5337,8 +5403,32 @@ window.wo_toggleSet = function(ei, si) {
 
 // ── ADD EXERCISE DURING A WORKOUT ─────────────────────────
 let addexType = 'strength';
+function submitAddSuperset() {
+  const members = addexSS.filter(m => cleanText(m.n));
+  if (members.length < 2) { showToast('Вкажіть щонайменше 2 вправи'); return; }
+  const rounds = Math.max(1, Math.min(10, parseInt(document.getElementById('addex-ss-rounds').value) || 3));
+  const rest = Math.max(0, parseInt(document.getElementById('addex-ss-rest').value) || 90);
+  const gid = 'u' + Date.now();
+  const block = { type: 'superset', name: 'Суперсет', rounds, rest, items: members.map(m => ({ n: cleanText(m.n), kind: 'reps', reps: parseInt(m.reps) || 12, kg: parseFloat(String(m.kg).replace(',', '.')) || 0 })) };
+  const exs = itemToExercises(block, gid).map(e => Object.assign(e, { custom: true, t: 'Суперсет · додано вами' }));
+  exs.forEach(ex => {
+    if (wo_curData.exercises.some(e => e.n === ex.n)) ex.n += ' (2)';
+    wo_curData.exercises.push(ex);
+    const ei = wo_curData.exercises.length - 1;
+    const rec = recommend(ex, wo_curPhase, wo_curWIP, myHistory || []);
+    const sess = exerciseSessions(exKey(ex.n), myHistory || []);
+    wo_prev[ei] = { last: sess[0] || null, rec: rec && rec.dir !== 'plan' ? rec : null };
+    if (rec && rec.dir !== 'plan') for (let si = 0; si < ex.sets; si++) wo_setKg[`${ei}-${si}`] = rec.kg;
+  });
+  addexSS = [];
+  closeAddExercise(); saveDraft(); wo_renderExercises();
+  const first = wo_curData.exercises.length - exs.length;
+  const b = document.getElementById('wo-sets' + first);
+  if (b) { b.style.display = 'block'; document.getElementById('wo-exc' + first).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  showToast('⚡ Суперсет додано');
+}
 function openAddExercise() {
-  addexType = 'strength';
+  addexType = 'strength'; addexSS = [];
   document.getElementById('addex-name').value = '';
   document.getElementById('addex-sets').value = 3;
   document.getElementById('addex-reps').value = 12;
@@ -5347,8 +5437,20 @@ function openAddExercise() {
   setAddexType('strength');
   document.getElementById('addex').classList.remove('hidden');
 }
+let addexSS = [];
+function renderAddexMembers() {
+  document.getElementById('addex-ss-members').innerHTML = addexSS.map((m, i) => `<div class="ie-member"><div class="ie-member-h"><span class="ss-icon sm">${i + 1}</span>
+      <input class="td-input" list="ex-library" value="${esc(m.n)}" placeholder="Назва вправи" oninput="addexSS[${i}].n=this.value">
+      ${addexSS.length > 2 ? `<button class="ie-x" onclick="addexSS.splice(${i},1);renderAddexMembers()">✕</button>` : ''}</div>
+    <div class="td-2col"><div class="td-row" style="gap:6px"><input class="td-input" type="number" inputmode="numeric" value="${m.reps}" oninput="addexSS[${i}].reps=this.value"><span class="td-sub">пов.</span></div>
+      <div class="td-row" style="gap:6px"><input class="td-input" type="number" inputmode="decimal" step="0.5" value="${m.kg || ''}" placeholder="0" oninput="addexSS[${i}].kg=this.value"><span class="td-sub">кг</span></div></div></div>`).join('')
+    + (addexSS.length < 4 ? `<button class="se-add ss" style="width:100%;margin-top:8px" onclick="addexSS.push({n:'',reps:12,kg:''});renderAddexMembers()">＋ Ще вправа</button>` : '');
+}
 function setAddexType(t) {
   addexType = t;
+  document.getElementById('addex-superset').style.display = t === 'superset' ? '' : 'none';
+  document.getElementById('addex-name-wrap').style.display = t === 'superset' ? 'none' : '';
+  if (t === 'superset') { if (!addexSS.length) addexSS = [{ n: '', reps: 12, kg: '' }, { n: '', reps: 12, kg: '' }]; renderAddexMembers(); }
   document.querySelectorAll('#addex .td-seg-btn').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.getElementById('addex-strength').style.display = t === 'strength' ? '' : 'none';
   document.getElementById('addex-cardio').style.display = t === 'cardio' ? '' : 'none';
@@ -5356,6 +5458,7 @@ function setAddexType(t) {
 }
 function closeAddExercise() { document.getElementById('addex').classList.add('hidden'); }
 function submitAddExercise() {
+  if (addexType === 'superset') return submitAddSuperset();
   let name = document.getElementById('addex-name').value.trim();
   let ex;
   if (addexType === 'strength') {
@@ -5384,17 +5487,18 @@ function submitAddExercise() {
   if (body) { body.style.display = 'block'; document.getElementById('wo-exc' + ei).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   showToast('✓ Вправу додано');
 }
+function removeAt(ei) {
+  wo_curData.exercises.splice(ei, 1);
+  const shift = obj => { const out = {}; Object.entries(obj).forEach(([k, v]) => { const [e, s] = k.split('-').map(Number); if (e < ei) out[k] = v; else if (e > ei) out[`${e - 1}-${s}`] = v; }); return out; };
+  wo_setDone = shift(wo_setDone); wo_setKg = shift(wo_setKg); wo_setReps = shift(wo_setReps); wo_userTouched = shift(wo_userTouched);
+  const p = {}; Object.entries(wo_prev).forEach(([k, v]) => { k = +k; if (k < ei) p[k] = v; else if (k > ei) p[k - 1] = v; }); wo_prev = p;
+}
 function removeCustomExercise(ei) {
   const ex = wo_curData.exercises[ei];
   if (!ex || !ex.custom) return;
-  openSheet('Прибрати вправу?', `«${ex.n}» буде прибрано з цього тренування.`, [
-    { label: 'Прибрати', cls: 'danger', fn: () => {
-      wo_curData.exercises.splice(ei, 1);
-      const shift = obj => { const out = {}; Object.entries(obj).forEach(([k, v]) => { const [e, s] = k.split('-').map(Number); if (e < ei) out[k] = v; else if (e > ei) out[`${e - 1}-${s}`] = v; }); return out; };
-      wo_setDone = shift(wo_setDone); wo_setKg = shift(wo_setKg); wo_setReps = shift(wo_setReps); wo_userTouched = shift(wo_userTouched);
-      const p = {}; Object.entries(wo_prev).forEach(([k, v]) => { k = +k; if (k < ei) p[k] = v; else if (k > ei) p[k - 1] = v; }); wo_prev = p;
-      saveDraft(); wo_renderExercises();
-    } },
+  const idx = ex.ss ? wo_curData.exercises.map((e, i) => e.ss === ex.ss ? i : -1).filter(i => i >= 0).reverse() : [ei];
+  openSheet(ex.ss ? 'Прибрати суперсет?' : 'Прибрати вправу?', ex.ss ? 'Усі вправи цього суперсету буде прибрано з тренування.' : `«${ex.n}» буде прибрано з цього тренування.`, [
+    { label: 'Прибрати', cls: 'danger', fn: () => { idx.forEach(i => removeAt(i)); saveDraft(); wo_renderExercises(); } },
     { label: 'Скасувати', fn: () => {} }
   ]);
 }
@@ -5474,6 +5578,8 @@ async function saveFromSummary() {
   hideOverlay();
   updateActiveBar();
   await loadHistory(true);
+  try { localStorage.removeItem('wo_sel_v2'); } catch (e) {}
+  sel = null; // next time Today suggests the stage you just trained
   showMainSection('today');
 }
 
@@ -5573,7 +5679,7 @@ async function loadWorkouts(reset = false) {
         <div class="wo-hist-date"><div class="hday">${day}</div><div class="hmon">${mon}</div></div>
         <div class="wo-hist-info">
           <strong>${w.day_name}</strong>
-          <span>${PHASE_NAME[w.phase] || 'Етап ' + w.phase} · ${mins} хв${feelingStr ? ' · ' + feelingStr : ''}</span>
+          <span>${stageName(w.stage_id ? 's:' + w.stage_id : w.phase)} · ${mins} хв${feelingStr ? ' · ' + feelingStr : ''}</span>
         </div>
         <span class="wo-hist-arrow">›</span>
       </div>
@@ -6350,24 +6456,26 @@ function programPos() { return null; }
 // week = 1..12 → phase = ceil(week/4), weekInPhase = (week-1)%4+1
 let sel = null;
 function loadSel() {
-  try { sel = JSON.parse(localStorage.getItem('wo_sel_v1') || 'null'); } catch (e) { sel = null; }
-  if (!sel || !sel.week) {
-    const last = (myHistory || [])[0];
-    sel = { week: last ? (last.phase - 1) * 4 + 1 : 1 };
-  }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('wo_sel_v2') || 'null'); } catch (e) {}
+  const last = (myHistory || [])[0];
+  let stage = saved && WORKOUT_DATA[saved.stage] ? saved.stage : (last && WORKOUT_DATA[last.phase] ? last.phase : 1);
+  sel = { stage, week: saved && saved.stage === stage ? saved.week : 1 };
+  if (sel.week > stageWeeks(stage)) sel.week = 1;
   sel.date = localISO(new Date());
   sel.letter = suggestLetter();
 }
-function saveSel() { try { localStorage.setItem('wo_sel_v1', JSON.stringify({ week: sel.week })); } catch (e) {} }
-function selPhase() { return Math.ceil(sel.week / 4); }
-function selWIP() { return ((sel.week - 1) % 4) + 1; }
+function saveSel() { try { localStorage.setItem('wo_sel_v2', JSON.stringify({ stage: sel.stage, week: sel.week })); } catch (e) {} }
+function selPhase() { return sel.stage; }
+function selWIP() { return sel.week; }
 function doneThisWeek() {
   const mon = mondayOf(new Date()), sun = addDays(mon, 6);
   return (myHistory || []).filter(w => { const d = parseISO(w.date); return d >= mon && d <= sun; });
 }
 function suggestLetter() {
-  const done = new Set(doneThisWeek().map(w => w.day_id));
-  return ['A', 'B', 'C', 'D'].find(l => !done.has(l)) || 'A';
+  const done = new Set(doneThisWeek().filter(w => w.phase === sel.stage).map(w => w.day_id));
+  const keys = stageDayKeys(sel.stage);
+  return keys.find(l => !done.has(l)) || keys[0];
 }
 
 // ── STATS HELPERS ─────────────────────────────────────────
@@ -6417,7 +6525,9 @@ async function loadMyProfile() {
 }
 async function afterLoginReady() {
   showMainSection('today');
+  await loadStages();
   await Promise.all([loadHistory(true), loadMeas(), loadMyProfile()]);
+  fillLibraryList();
   sel = null;
   renderToday();
   const d = readDraft();
@@ -6489,7 +6599,8 @@ async function quickWeigh() {
 // ── WORKOUT PICKER ────────────────────────────────────────
 function pickerHtml() {
   const phase = selPhase(), wip = selWIP();
-  const doneSet = new Set(doneThisWeek().map(w => w.day_id));
+  if (!WORKOUT_DATA[phase] || !WORKOUT_DATA[phase][sel.letter]) { sel.stage = 1; sel.week = 1; sel.letter = suggestLetter(); return pickerHtml(); }
+  const doneSet = new Set(doneThisWeek().filter(w => w.phase === phase).map(w => w.day_id));
   const data = WORKOUT_DATA[phase][sel.letter];
   let hasHist = false;
   const rows = data.exercises.map(ex => {
@@ -6509,14 +6620,14 @@ function pickerHtml() {
     <input type="date" class="td-input" id="pk-date" value="${sel.date}" onchange="sel.date=this.value">
 
     <label class="td-label">Етап</label>
-    <div class="td-seg">${[1, 2, 3].map(p => `<button class="td-seg-btn ${p === phase ? 'on' : ''}" onclick="pickPhase(${p})">
-      <b>${PHASE_NAME[p]}</b><span>тижні ${(p - 1) * 4 + 1}–${p * 4}</span></button>`).join('')}</div>
+    <div class="td-seg ${allStageKeys().length > 3 ? 'scroll' : ''}">${allStageKeys().map(p => `<button class="td-seg-btn ${p === phase ? 'on' : ''}" onclick="pickPhase('${p}')">
+      <b>${isCustomStage(p) ? '★ ' : ''}${esc(stageName(p))}</b><span>${isCustomStage(p) ? stageWeeks(p) + ' тиж. · свій' : 'тижні ' + ((p - 1) * 4 + 1) + '–' + p * 4}</span></button>`).join('')}</div>
 
     <label class="td-label">Тиждень</label>
-    <div class="td-chips">${[1, 2, 3, 4].map(i => { const w = (phase - 1) * 4 + i; return `<button class="td-chip ${w === sel.week ? 'on' : ''}" onclick="pickWeek(${w})">${w}</button>`; }).join('')}</div>
+    <div class="td-chips">${Array.from({ length: stageWeeks(phase) }, (_, i) => i + 1).map(i => `<button class="td-chip ${i === sel.week ? 'on' : ''}" onclick="pickWeek(${i})">${isCustomStage(phase) ? i : (phase - 1) * 4 + i}</button>`).join('')}</div>
 
     <label class="td-label">Що тренуємо</label>
-    <div class="td-pick">${['A', 'B', 'C', 'D'].map(l => { const d = WORKOUT_DATA[phase][l]; const title = d.name.split('—')[1]?.trim() || d.name; return `
+    <div class="td-pick">${stageDayKeys(phase).map(l => { const d = WORKOUT_DATA[phase][l]; const title = d.name.split('—')[1]?.trim() || d.name; return `
       <button class="td-pick-btn ${l === sel.letter ? 'on' : ''}" onclick="pickLetter('${l}')">
         <span class="td-pick-l">${LETTER_UA[l]}${doneSet.has(l) ? ' ✓' : ''}</span><span class="td-pick-t">${esc(title)}</span></button>`; }).join('')}</div>
     <div class="td-sub" style="margin-top:6px">✓ — уже зроблено цього тижня</div>
@@ -6531,7 +6642,7 @@ function pickerHtml() {
     <div class="td-hint">${hasHist ? 'Ваги підібрані з ваших минулих результатів. ↑ — час додати вагу.' : 'Стартові ваги з плану. Легко — додавайте, важко — зменшуйте; техніка понад усе.'}</div>
   </div>`;
 }
-function pickPhase(p) { sel.week = (p - 1) * 4 + 1; saveSel(); renderToday(); }
+function pickPhase(p) { sel.stage = /^\d+$/.test(p) ? +p : p; sel.week = 1; sel.letter = suggestLetter(); saveSel(); renderToday(); }
 function pickWeek(w) { sel.week = w; saveSel(); renderToday(); }
 function pickLetter(l) { sel.letter = l; renderToday(); }
 function startPicked() {
@@ -6644,6 +6755,493 @@ async function saveSettingsProfile() {
 document.addEventListener('DOMContentLoaded', () => {
   ['wo-date', 'wo-feeling'].forEach(id => document.getElementById(id)?.addEventListener('change', () => saveDraft()));
 });
+
+// ══════════════════════════════════════════════════════════
+// SUPERSETS + CUSTOM STAGES (builder, view, storage)
+// ══════════════════════════════════════════════════════════
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+Object.assign(LETTER_UA, { E: 'Д', F: 'Е' });
+const STAGE_SQL = `-- Власні етапи тренувань (виконати один раз у Supabase → SQL Editor → Run)
+create table if not exists public.custom_stages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null,
+  weeks int not null default 4,
+  goal text,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.custom_stages enable row level security;
+drop policy if exists "own custom stages" on public.custom_stages;
+create policy "own custom stages" on public.custom_stages
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table public.workouts add column if not exists stage_id uuid
+  references public.custom_stages(id) on delete set null;
+alter table public.workouts alter column phase drop not null;`;
+
+let myStages = [];          // rows from custom_stages
+let stagesReady = null;     // true: table exists, false: SQL not run yet
+let stageCol = true;        // workouts.stage_id exists
+function isCustomStage(k) { return typeof k === 'string' && k.startsWith('s:'); }
+function stageKeyOf(w) { return w.stage_id ? 's:' + w.stage_id : w.phase; }
+function stageName(k) {
+  if (!isCustomStage(k)) return PHASE_NAME[k] || ('Етап ' + k);
+  const st = myStages.find(s => 's:' + s.id === k);
+  return st ? st.name : 'Свій етап';
+}
+function stageWeeks(k) {
+  if (!isCustomStage(k)) return 4;
+  const st = myStages.find(s => 's:' + s.id === k);
+  return st ? Math.max(1, Math.min(12, st.weeks || 4)) : 4;
+}
+function allStageKeys() { return [1, 2, 3, ...myStages.map(s => 's:' + s.id)]; }
+function stageDayKeys(k) { return Object.keys(WORKOUT_DATA[k] || {}); }
+function cleanText(t) { return String(t || '').replace(/[<>]/g, '').trim(); }
+
+// builder item → exercise objects understood by the workout screen
+function itemToExercises(it, gid) {
+  if (it.type === 'superset') {
+    const len = it.items.length;
+    return it.items.map((m, i) => Object.assign(exerciseFromSpec(m, it.rounds), {
+      ss: gid, ssIdx: i, ssLen: len, ssRest: it.rest || 90, ssName: it.name || 'Суперсет', rest: i === len - 1 ? (it.rest || 90) : 0
+    }));
+  }
+  return [exerciseFromSpec(it, it.sets)];
+}
+function exerciseFromSpec(m, sets) {
+  sets = Math.max(1, Math.min(10, parseInt(sets) || 3));
+  const kind = m.kind || 'reps';
+  const kg = Math.max(0, +m.kg || 0);
+  const ex = { n: cleanText(m.n), t: cleanText(m.t) || ' ', sets, kg, rest: +m.rest || 0 };
+  if (kind === 'reps') { ex.reps = Math.max(1, parseInt(m.reps) || 10); ex.note = `${sets}×${ex.reps}${kg ? ' · ' + fmtKg(kg) + ' кг' : ''}`; }
+  else if (kind === 'max') { ex.reps = -1; ex.note = `${sets} × максимум`; }
+  else { ex.reps = -1; ex.note = `${sets} × ${parseInt(m.time) || 30} ${m.unit === 'хв' ? 'хв' : 'сек'}`; }
+  return ex;
+}
+function registerStage(row) {
+  const days = (row.data && row.data.days) || [];
+  const map = {};
+  days.forEach((d, di) => {
+    const letter = LETTERS[di];
+    const exercises = [];
+    (d.items || []).forEach((it, ii) => exercises.push(...itemToExercises(it, `${letter}${ii}`)));
+    map[letter] = {
+      name: `День ${LETTER_UA[letter]} — ${cleanText(d.name) || 'Тренування'}`,
+      exercises,
+      cardio: d.cardio && d.cardio.min ? `🏃 ${d.cardio.type || 'Кардіо'} — ${d.cardio.min} хв` : null
+    };
+  });
+  WORKOUT_DATA['s:' + row.id] = map;
+}
+async function loadStages() {
+  const { data, error } = await sb.from('custom_stages').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
+  Object.keys(WORKOUT_DATA).filter(isCustomStage).forEach(k => delete WORKOUT_DATA[k]);
+  if (error) { stagesReady = false; myStages = []; renderStageNav(); return; }
+  stagesReady = true;
+  myStages = data || [];
+  myStages.forEach(registerStage);
+  renderStageNav();
+}
+
+// ── TRAIN TAB NAV ─────────────────────────────────────────
+let curStageView = null;
+function renderStageNav() {
+  const nav = document.getElementById('sub-train');
+  nav.querySelectorAll('.nav-btn.stage-btn').forEach(b => b.remove());
+  const statsBtn = [...nav.querySelectorAll('.nav-btn')].find(b => /trainstats/.test(b.getAttribute('onclick') || ''));
+  const before = statsBtn || null;
+  myStages.forEach(st => {
+    const b = document.createElement('button');
+    b.className = 'nav-btn stage-btn';
+    b.id = 'subbtn-stage-' + st.id;
+    b.innerHTML = `${esc(st.name)} <small class="nav-wk">${st.weeks} тиж.</small>`;
+    b.onclick = () => openStageView('s:' + st.id, b);
+    nav.insertBefore(b, before);
+  });
+  const add = document.createElement('button');
+  add.className = 'nav-btn stage-btn stage-add';
+  add.id = 'subbtn-stage-new';
+  add.textContent = '＋ Свій етап';
+  add.onclick = () => openStageEditor(null, add);
+  nav.insertBefore(add, before);
+}
+function openStageView(k, btn) {
+  curStageView = k;
+  showSection('stage-view', btn || document.getElementById('subbtn-stage-' + k.slice(2)));
+  renderStageView();
+}
+function renderStageView() {
+  const k = curStageView, st = myStages.find(s => 's:' + s.id === k);
+  const box = document.getElementById('stage-view-body');
+  if (!st) { box.innerHTML = '<div class="empty-hist"><span class="big">🗂</span>Етап не знайдено.</div>'; return; }
+  const days = st.data.days || [];
+  box.innerHTML = `
+  <div class="prog-block" style="margin-bottom:16px">
+    <div class="blk-hd" style="margin-bottom:0">
+      <div class="blk-hd-l">
+        <div class="blk-icon"><svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12M3 8h3M18 8h3M3 16h3M18 16h3"/></svg></div>
+        <div><div class="blk-title">${esc(st.name)} · ${st.weeks} тиж.</div>
+        <div class="blk-sub">${esc(st.goal || 'Свій етап')}</div></div>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--accent);opacity:0.2;line-height:1;flex-shrink:0">★</div>
+    </div>
+    <div class="st-actions">
+      <button class="td-btn sm ghost" onclick="openStageEditor('${st.id}')">✎ Редагувати</button>
+      <button class="td-btn sm ghost" onclick="duplicateStage('${st.id}')">⧉ Дублювати</button>
+      <button class="td-btn sm ghost danger" onclick="deleteStage('${st.id}')">🗑 Видалити</button>
+    </div>
+  </div>
+  <div class="days-grid">${days.map((d, di) => {
+    const L = LETTERS[di];
+    let n = 0;
+    const rows = (d.items || []).map(it => {
+      if (it.type === 'superset') {
+        n++;
+        return `<tr class="ss-row"><td class="ex-num">${n}</td><td colspan="4"><div class="ss-badge">⚡ ${esc(it.name || 'Суперсет')} · ${it.rounds} раунди · відпочинок ${it.rest || 90} сек після раунду</div>
+          ${it.items.map(m => `<div class="ss-line"><span>${esc(m.n)}</span><span>${specVol(m)}${+m.kg ? ' · ' + fmtKg(+m.kg) + ' кг' : ''}</span></div>`).join('')}</td></tr>`;
+      }
+      n++;
+      return `<tr><td class="ex-num">${n}</td><td><div class="ex-name">${esc(it.n)}</div>${it.t ? `<div class="ex-tip">${esc(it.t)}</div>` : ''}</td>
+        <td class="sets-cell">${it.sets} × ${specVol(it)}</td><td class="weight-cell"><span class="weight-main">${+it.kg ? fmtKg(+it.kg) + ' кг' : 'без ваги'}</span></td><td class="rest-cell">${it.rest || 60} сек</td></tr>`;
+    }).join('');
+    return `<div class="day-card day-${L}" id="st-day${L}">
+      <div class="day-header" onclick="toggleDay('st-day${L}')">
+        <div class="day-letter">${LETTER_UA[L]}</div>
+        <div class="day-title"><strong>ДЕНЬ ${LETTER_UA[L]} — ${esc(d.name || 'Тренування')}</strong><span>${esc(st.name)} · ${st.weeks} тиж.</span></div>
+        <div class="day-toggle">▼</div>
+      </div>
+      <div class="day-body">
+        <table class="ex-table"><tr><th>#</th><th>Вправа</th><th>Підходи × Повт.</th><th>Стартова вага</th><th>Відпочинок</th></tr>${rows || '<tr><td colspan="5" style="color:#777">Вправ ще немає</td></tr>'}</table>
+        ${d.cardio && d.cardio.min ? `<div class="cardio-block"><div class="cardio-icon">🏃</div><div class="cardio-text"><strong>Кардіо:</strong> ${esc(d.cardio.type || 'Кардіо')} — ${d.cardio.min} хв.</div></div>` : ''}
+        <button class="start-workout-btn" onclick="openWorkout('${k}','${L}')">▶ Розпочати тренування</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+function specVol(m) { const k = m.kind || 'reps'; return k === 'reps' ? (m.reps || 10) : k === 'max' ? 'максимум' : `${m.time || 30} ${m.unit === 'хв' ? 'хв' : 'сек'}`; }
+
+// ── BUILDER ───────────────────────────────────────────────
+let stEdit = null;
+function blankDay(i) { return { name: '', items: [], cardio: null }; }
+function libraryNames() {
+  const set = new Set();
+  Object.keys(WORKOUT_DATA).forEach(k => Object.values(WORKOUT_DATA[k]).forEach(d => d.exercises.forEach(e => { if (!/^⚡/.test(e.n)) set.add(e.n); })));
+  (myHistory || []).forEach(w => (w.workout_sets || []).forEach(x => set.add(x.exercise_name)));
+  return [...set].sort((a, b) => a.localeCompare(b, 'uk'));
+}
+function libraryTip(name) { const f = findExByName(name); return f ? (f.ex.t || '').trim() : ''; }
+function builtinToBuilder(k) {
+  // copy an existing stage (built-in or custom) into builder format
+  if (isCustomStage(k)) { const st = myStages.find(s => 's:' + s.id === k); return JSON.parse(JSON.stringify(st.data.days || [])); }
+  return stageDayKeys(k).map(L => {
+    const d = WORKOUT_DATA[k][L];
+    const items = d.exercises.map(e => {
+      const kind = exKind(e);
+      const it = { n: e.n.replace(/^⚡\s*Суперсет:\s*/, ''), t: (e.t || '').trim(), sets: e.sets, kind, kg: planKgForWeek(e, 1) || 0, rest: REST_LONG.has(exKey(e.n)) ? 90 : 60 };
+      if (kind === 'reps') it.reps = e.reps; else if (kind === 'time') { it.time = parseInt(timedDefault(e)) || 30; it.unit = timedUnit(e); }
+      return it;
+    });
+    const m = d.cardio && d.cardio.match(/(\d+)\s*хв/);
+    return { name: (d.name.split('—')[1] || d.name).trim(), items, cardio: d.cardio ? { type: 'Велотренажер / орбітрек', min: m ? +m[1] : 20 } : null };
+  });
+}
+function openStageEditor(id, btn) {
+  if (id) {
+    const st = myStages.find(s => s.id === id);
+    stEdit = { id, name: st.name, weeks: st.weeks, goal: st.goal || '', days: JSON.parse(JSON.stringify(st.data.days || [])) };
+  } else {
+    stEdit = { id: null, name: '', weeks: 4, goal: '', days: [blankDay(0), blankDay(1), blankDay(2)] };
+  }
+  showSection('stage-edit', btn || document.getElementById('subbtn-stage-new'));
+  renderStageEditor();
+}
+function stSync() {
+  const v = id => document.getElementById(id);
+  if (!v('se-name')) return;
+  stEdit.name = v('se-name').value; stEdit.weeks = parseInt(v('se-weeks').value) || 4; stEdit.goal = v('se-goal').value;
+  stEdit.days.forEach((d, di) => {
+    const n = v('se-day-' + di); if (n) d.name = n.value;
+    const cm = v('se-cmin-' + di), ct = v('se-ctype-' + di);
+    if (cm && d.cardio) { d.cardio.min = parseInt(cm.value) || 0; d.cardio.type = ct.value; }
+  });
+}
+function renderStageEditor() {
+  const box = document.getElementById('stage-edit-body');
+  if (stagesReady === false) { box.innerHTML = stageSetupHtml(); return; }
+  const e = stEdit;
+  const copyFrom = allStageKeys().filter(k => !(e.id && k === 's:' + e.id));
+  box.innerHTML = `
+  <div class="td-card td-hero">
+    <div class="td-kicker">${e.id ? 'Редагування етапу' : 'Новий етап'}</div>
+    <label class="td-label">Назва етапу</label>
+    <input class="td-input" id="se-name" value="${esc(e.name)}" placeholder="Напр. Сушка" maxlength="40">
+    <div class="td-2col" style="grid-template-columns:1fr 2fr">
+      <div><label class="td-label">Тижнів</label><input class="td-input" id="se-weeks" type="number" inputmode="numeric" min="1" max="12" value="${e.weeks}"></div>
+      <div><label class="td-label">Мета / опис</label><input class="td-input" id="se-goal" value="${esc(e.goal)}" placeholder="Напр. Жироспалювання · суперсети" maxlength="80"></div>
+    </div>
+    <label class="td-label">Створити на основі (замінить дні нижче)</label>
+    <div class="td-chips">${copyFrom.map(k => `<button class="td-chip" onclick="stCopyFrom('${k}')">${esc(stageName(k))}</button>`).join('')}</div>
+  </div>
+  ${e.days.map((d, di) => stDayHtml(d, di)).join('')}
+  ${e.days.length < 6 ? `<button class="wo-add-ex" style="margin-bottom:14px" onclick="stAddDay()">＋ Додати день</button>` : ''}
+  <button class="td-btn" id="se-save" onclick="saveStage()">✓ Зберегти етап</button>
+  <button class="td-btn ghost" onclick="cancelStageEdit()">Скасувати</button>
+  <div style="height:40px"></div>`;
+}
+function stDayHtml(d, di) {
+  const L = LETTERS[di];
+  return `<div class="td-card se-day">
+    <div class="td-row"><div class="se-letter">${LETTER_UA[L]}</div>
+      <input class="td-input" id="se-day-${di}" value="${esc(d.name)}" placeholder="Напр. Спина + Біцепс" style="flex:1">
+    </div>
+    <div class="se-day-tools">
+      <button onclick="stMoveDay(${di},-1)" ${di === 0 ? 'disabled' : ''}>↑</button>
+      <button onclick="stMoveDay(${di},1)" ${di === stEdit.days.length - 1 ? 'disabled' : ''}>↓</button>
+      <button onclick="stDupDay(${di})" ${stEdit.days.length >= 6 ? 'disabled' : ''}>⧉ Дублювати</button>
+      <button class="danger" onclick="stDelDay(${di})">✕ Видалити день</button>
+    </div>
+    <div class="se-items">${(d.items || []).map((it, ii) => stItemHtml(it, di, ii, d.items.length)).join('') || '<div class="td-sub">Додайте вправи або суперсет.</div>'}</div>
+    <div class="se-add-row">
+      <button class="se-add" onclick="stEditItem(${di}, -1, 'exercise')">＋ Вправа</button>
+      <button class="se-add ss" onclick="stEditItem(${di}, -1, 'superset')">⚡ Суперсет</button>
+    </div>
+    <div class="se-cardio">
+      <label class="se-switch"><input type="checkbox" ${d.cardio ? 'checked' : ''} onchange="stToggleCardio(${di}, this.checked)"> 🏃 Кардіо після тренування</label>
+      ${d.cardio ? `<div class="td-2col" style="margin-top:8px"><select class="td-input" id="se-ctype-${di}">${['Велотренажер / орбітрек', 'Велотренажер', 'Орбітрек', 'Бігова доріжка', 'Гребний тренажер', 'Степер', 'Скакалка'].map(t => `<option ${t === d.cardio.type ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <div class="td-row" style="gap:6px"><input class="td-input" id="se-cmin-${di}" type="number" inputmode="numeric" value="${d.cardio.min || 20}"><span class="td-sub">хв</span></div></div>` : ''}
+    </div>
+  </div>`;
+}
+function stItemHtml(it, di, ii, len) {
+  const tools = `<div class="se-item-tools"><button onclick="stMoveItem(${di},${ii},-1)" ${ii === 0 ? 'disabled' : ''}>↑</button><button onclick="stMoveItem(${di},${ii},1)" ${ii === len - 1 ? 'disabled' : ''}>↓</button><button onclick="stEditItem(${di},${ii})">✎</button><button class="danger" onclick="stDelItem(${di},${ii})">✕</button></div>`;
+  if (it.type === 'superset') {
+    return `<div class="se-item se-ss"><div class="se-ss-head"><span class="ss-icon">⚡</span><b>${esc(it.name || 'Суперсет')}</b><span>${it.rounds} раунди · відпочинок ${it.rest || 90} с</span></div>
+      ${it.items.map(m => `<div class="se-ss-line">${esc(m.n)} <span>${specVol(m)}${+m.kg ? ' · ' + fmtKg(+m.kg) + ' кг' : ''}</span></div>`).join('')}${tools}</div>`;
+  }
+  return `<div class="se-item"><div class="se-item-main"><b>${esc(it.n)}</b><span>${it.sets} × ${specVol(it)}${+it.kg ? ' · ' + fmtKg(+it.kg) + ' кг' : ''} · відпочинок ${it.rest || 60} с</span></div>${tools}</div>`;
+}
+function stCopyFrom(k) {
+  stSync();
+  const doCopy = () => { stEdit.days = builtinToBuilder(k); if (!stEdit.name) stEdit.name = stageName(k) + ' (моя версія)'; renderStageEditor(); showToast('Скопійовано: ' + stageName(k)); };
+  if (stEdit.days.some(d => (d.items || []).length)) openSheet('Замінити дні?', `Дні цього етапу буде замінено копією «${stageName(k)}».`, [{ label: 'Замінити', cls: 'primary', fn: doCopy }, { label: 'Скасувати', fn: () => {} }]);
+  else doCopy();
+}
+function stAddDay() { stSync(); stEdit.days.push(blankDay(stEdit.days.length)); renderStageEditor(); }
+function stDupDay(di) { stSync(); stEdit.days.splice(di + 1, 0, JSON.parse(JSON.stringify(stEdit.days[di]))); renderStageEditor(); }
+function stDelDay(di) {
+  stSync();
+  if (stEdit.days.length <= 1) { showToast('Має лишитися хоча б один день'); return; }
+  openSheet('Видалити день?', `День ${LETTER_UA[LETTERS[di]]} і його вправи буде прибрано з етапу.`, [{ label: 'Видалити', cls: 'danger', fn: () => { stEdit.days.splice(di, 1); renderStageEditor(); } }, { label: 'Скасувати', fn: () => {} }]);
+}
+function stMoveDay(di, d) { stSync(); const a = stEdit.days; const j = di + d; if (j < 0 || j >= a.length) return; [a[di], a[j]] = [a[j], a[di]]; renderStageEditor(); }
+function stMoveItem(di, ii, d) { stSync(); const a = stEdit.days[di].items; const j = ii + d; if (j < 0 || j >= a.length) return; [a[ii], a[j]] = [a[j], a[ii]]; renderStageEditor(); }
+function stDelItem(di, ii) { stSync(); stEdit.days[di].items.splice(ii, 1); renderStageEditor(); }
+function stToggleCardio(di, on) { stSync(); stEdit.days[di].cardio = on ? { type: 'Велотренажер / орбітрек', min: 20 } : null; renderStageEditor(); }
+function cancelStageEdit() {
+  const id = stEdit && stEdit.id; stEdit = null;
+  if (id) openStageView('s:' + id); else showSection('phase1', document.getElementById('subbtn-phase1'));
+}
+async function saveStage() {
+  stSync();
+  const e = stEdit;
+  const name = cleanText(e.name);
+  if (!name) { showToast('Введіть назву етапу'); return; }
+  if (!e.days.length || e.days.every(d => !(d.items || []).length)) { showToast('Додайте хоча б одну вправу'); return; }
+  const empty = e.days.findIndex(d => !(d.items || []).length);
+  if (empty >= 0) { showToast(`День ${LETTER_UA[LETTERS[empty]]} порожній — додайте вправу або видаліть день`); return; }
+  const row = { name, weeks: Math.max(1, Math.min(12, e.weeks || 4)), goal: cleanText(e.goal), data: { days: e.days.map(d => ({ name: cleanText(d.name), items: d.items, cardio: d.cardio })) } };
+  const btn = document.getElementById('se-save'); btn.disabled = true; btn.textContent = 'Зберігаємо...';
+  let res;
+  if (e.id) res = await sb.from('custom_stages').update({ ...row, updated_at: new Date().toISOString() }).eq('id', e.id).select();
+  else res = await sb.from('custom_stages').insert({ ...row, user_id: currentUser.id }).select();
+  btn.disabled = false; btn.textContent = '✓ Зберегти етап';
+  if (res.error || !res.data || !res.data.length) { showToast('⚠️ Не вдалося зберегти етап'); console.warn(res.error); if (res.error) { stagesReady = false; renderStageEditor(); } return; }
+  const saved = Array.isArray(res.data) ? res.data[0] : res.data;
+  await loadStages();
+  stEdit = null;
+  showToast('✓ Етап «' + name + '» збережено');
+  openStageView('s:' + saved.id);
+}
+function duplicateStage(id) {
+  const st = myStages.find(s => s.id === id);
+  stEdit = { id: null, name: st.name + ' (копія)', weeks: st.weeks, goal: st.goal || '', days: JSON.parse(JSON.stringify(st.data.days || [])) };
+  showSection('stage-edit', document.getElementById('subbtn-stage-new'));
+  renderStageEditor();
+}
+function deleteStage(id) {
+  const st = myStages.find(s => s.id === id);
+  openSheet(`Видалити етап «${st.name}»?`, 'Сам етап буде видалено. Уже збережені тренування лишаться в історії.', [
+    { label: '🗑 Видалити', cls: 'danger', fn: async () => {
+      const { data, error } = await sb.from('custom_stages').delete().eq('id', id).select('id');
+      if (error || !data || !data.length) { showToast('⚠️ Не вдалося видалити'); return; }
+      await loadStages();
+      showToast('Етап видалено');
+      showSection('phase1', document.getElementById('subbtn-phase1'));
+    } },
+    { label: 'Скасувати', fn: () => {} }
+  ]);
+}
+function stageSetupHtml() {
+  return `<div class="td-card td-warn">
+    <div class="td-kicker">Потрібне одноразове налаштування бази</div>
+    <div class="td-sub">Щоб зберігати власні етапи, у базі Supabase потрібна нова таблиця. Це робиться один раз:</div>
+    <ol class="se-steps"><li>Натисніть «Скопіювати SQL».</li><li>Відкрийте <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> → ваш проєкт → <b>SQL Editor</b> → <b>New query</b>.</li><li>Вставте текст і натисніть <b>Run</b>.</li><li>Поверніться сюди і натисніть «Я виконав — перевірити».</li></ol>
+    <pre class="se-sql" id="se-sql">${esc(STAGE_SQL)}</pre>
+    <button class="td-btn" onclick="copyStageSql()">📋 Скопіювати SQL</button>
+    <button class="td-btn ghost" onclick="recheckStages()">Я виконав — перевірити</button>
+  </div>`;
+}
+async function copyStageSql() {
+  try { await navigator.clipboard.writeText(STAGE_SQL); showToast('✓ SQL скопійовано'); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('se-sql')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); showToast('Виділено — скопіюйте вручну'); }
+}
+async function recheckStages() {
+  await loadStages();
+  if (stagesReady) { showToast('✓ Готово, можна створювати етапи'); await loadHistory(true); if (!stEdit) stEdit = { id: null, name: '', weeks: 4, goal: '', days: [blankDay(0), blankDay(1), blankDay(2)] }; }
+  else showToast('Таблиця ще не знайдена — перевірте, чи виконано SQL');
+  renderStageEditor();
+}
+
+// ── ITEM EDITOR SHEET (exercise or superset) ──────────────
+let itemEd = null; // { di, ii, type, data }
+function stEditItem(di, ii, type) {
+  stSync();
+  const src = ii >= 0 ? JSON.parse(JSON.stringify(stEdit.days[di].items[ii])) : null;
+  type = src ? (src.type === 'superset' ? 'superset' : 'exercise') : type;
+  const data = src || (type === 'superset'
+    ? { type: 'superset', name: 'Суперсет', rounds: 3, rest: 90, items: [{ n: '', kind: 'reps', reps: 12, kg: 0 }, { n: '', kind: 'reps', reps: 12, kg: 0 }] }
+    : { n: '', t: '', sets: 3, kind: 'reps', reps: 12, kg: 0, rest: 60 });
+  itemEd = { di, ii, type, data };
+  renderItemEditor();
+  document.getElementById('itemed').classList.remove('hidden');
+}
+function memberRowHtml(m, i, n) {
+  const kind = m.kind || 'reps';
+  return `<div class="ie-member"><div class="ie-member-h"><span class="ss-icon sm">${i + 1}</span>
+      <input class="td-input" list="ex-library" id="ie-m-n-${i}" value="${esc(m.n)}" placeholder="Назва вправи">
+      ${n > 2 ? `<button class="ie-x" onclick="ieSync();itemEd.data.items.splice(${i},1);renderItemEditor()">✕</button>` : ''}</div>
+    <div class="td-2col" style="grid-template-columns:1.2fr 1fr 1fr">
+      <select class="td-input" id="ie-m-k-${i}" onchange="ieSync();renderItemEditor()"><option value="reps" ${kind === 'reps' ? 'selected' : ''}>Повт.</option><option value="max" ${kind === 'max' ? 'selected' : ''}>Макс.</option><option value="time" ${kind === 'time' ? 'selected' : ''}>Час</option></select>
+      ${kind === 'reps' ? `<div class="td-row" style="gap:4px"><input class="td-input" id="ie-m-r-${i}" type="number" inputmode="numeric" value="${m.reps || 12}"><span class="td-sub">пов.</span></div>` : kind === 'time' ? `<div class="td-row" style="gap:4px"><input class="td-input" id="ie-m-t-${i}" type="number" inputmode="numeric" value="${m.time || 30}"><span class="td-sub">сек</span></div>` : '<div></div>'}
+      <div class="td-row" style="gap:4px"><input class="td-input" id="ie-m-kg-${i}" type="number" inputmode="decimal" step="0.5" value="${+m.kg || ''}" placeholder="0"><span class="td-sub">кг</span></div>
+    </div></div>`;
+}
+function renderItemEditor() {
+  const d = itemEd.data, box = document.getElementById('itemed-body');
+  if (itemEd.type === 'superset') {
+    box.innerHTML = `<div class="sheet-title"><span class="ss-icon">⚡</span> Суперсет</div>
+      <div class="td-sub">2–4 вправи підряд без відпочинку. Відпочинок — тільки після всього раунду.</div>
+      <label class="td-label">Назва (необовʼязково)</label><input class="td-input" id="ie-ss-name" value="${esc(d.name || '')}" placeholder="Суперсет">
+      <div class="td-2col"><div><label class="td-label">Раундів</label><input class="td-input" id="ie-ss-rounds" type="number" inputmode="numeric" value="${d.rounds}"></div>
+        <div><label class="td-label">Відпочинок після раунду, сек</label><input class="td-input" id="ie-ss-rest" type="number" inputmode="numeric" value="${d.rest || 90}"></div></div>
+      <label class="td-label">Вправи суперсету</label>
+      ${d.items.map((m, i) => memberRowHtml(m, i, d.items.length)).join('')}
+      ${d.items.length < 4 ? `<button class="se-add ss" style="width:100%;margin-top:8px" onclick="ieSync();itemEd.data.items.push({n:'',kind:'reps',reps:12,kg:0});renderItemEditor()">＋ Ще вправа в суперсет</button>` : ''}
+      <button class="td-btn" onclick="ieSave()">${itemEd.ii >= 0 ? 'Зберегти' : 'Додати суперсет'}</button>
+      <button class="td-btn ghost" onclick="closeItemEditor()">Скасувати</button>`;
+  } else {
+    const kind = d.kind || 'reps';
+    box.innerHTML = `<div class="sheet-title">${itemEd.ii >= 0 ? 'Вправа' : 'Нова вправа'}</div>
+      <label class="td-label">Назва — виберіть зі списку або впишіть свою</label>
+      <input class="td-input" list="ex-library" id="ie-n" value="${esc(d.n)}" placeholder="Напр. Жим гантелей сидячи" onchange="ieFillTip()">
+      <label class="td-label">Тип</label>
+      <div class="td-seg">${[['reps', 'Повторення'], ['max', 'Максимум'], ['time', 'На час']].map(([v, l]) => `<button class="td-seg-btn ${kind === v ? 'on' : ''}" onclick="ieSync();itemEd.data.kind='${v}';renderItemEditor()"><b>${l}</b></button>`).join('')}</div>
+      <div class="td-2col" style="grid-template-columns:1fr 1fr 1fr">
+        <div><label class="td-label">Підходи</label><input class="td-input" id="ie-sets" type="number" inputmode="numeric" value="${d.sets}"></div>
+        ${kind === 'reps' ? `<div><label class="td-label">Повторення</label><input class="td-input" id="ie-reps" type="number" inputmode="numeric" value="${d.reps || 12}"></div>`
+          : kind === 'time' ? `<div><label class="td-label">Час</label><div class="td-row" style="gap:4px"><input class="td-input" id="ie-time" type="number" inputmode="numeric" value="${d.time || 30}"><select class="td-input" id="ie-unit" style="width:70px;padding:0 4px"><option ${d.unit !== 'хв' ? 'selected' : ''}>сек</option><option ${d.unit === 'хв' ? 'selected' : ''}>хв</option></select></div></div>` : '<div></div>'}
+        <div><label class="td-label">Вага, кг</label><input class="td-input" id="ie-kg" type="number" inputmode="decimal" step="0.5" value="${+d.kg || ''}" placeholder="0"></div>
+      </div>
+      <div class="td-2col"><div><label class="td-label">Відпочинок, сек</label><input class="td-input" id="ie-rest" type="number" inputmode="numeric" value="${d.rest || 60}"></div><div></div></div>
+      <label class="td-label">Підказка з техніки (необовʼязково)</label>
+      <input class="td-input" id="ie-t" value="${esc(d.t || '')}" placeholder="Напр. Лопатки зведені" maxlength="80">
+      <button class="td-btn" onclick="ieSave()">${itemEd.ii >= 0 ? 'Зберегти' : 'Додати вправу'}</button>
+      <button class="td-btn ghost" onclick="closeItemEditor()">Скасувати</button>`;
+  }
+}
+function ieFillTip() {
+  const n = document.getElementById('ie-n').value, t = document.getElementById('ie-t');
+  if (t && !t.value) t.value = libraryTip(n);
+  const kg = document.getElementById('ie-kg');
+  if (kg && !kg.value) { const s = exerciseSessions(exKey(n), myHistory || [])[0]; if (s) kg.value = Math.max(...s.sets.map(x => +x.weight_kg)); }
+}
+function ieSync() {
+  const d = itemEd.data, v = id => document.getElementById(id);
+  if (itemEd.type === 'superset') {
+    if (v('ie-ss-name')) { d.name = v('ie-ss-name').value; d.rounds = parseInt(v('ie-ss-rounds').value) || 3; d.rest = parseInt(v('ie-ss-rest').value) || 90; }
+    d.items.forEach((m, i) => {
+      if (!v('ie-m-n-' + i)) return;
+      m.n = v('ie-m-n-' + i).value; m.kind = v('ie-m-k-' + i).value; m.kg = parseFloat(String(v('ie-m-kg-' + i).value).replace(',', '.')) || 0;
+      if (v('ie-m-r-' + i)) m.reps = parseInt(v('ie-m-r-' + i).value) || 12;
+      if (v('ie-m-t-' + i)) { m.time = parseInt(v('ie-m-t-' + i).value) || 30; m.unit = 'сек'; }
+    });
+  } else if (v('ie-n')) {
+    d.n = v('ie-n').value; d.sets = parseInt(v('ie-sets').value) || 3; d.kg = parseFloat(String(v('ie-kg').value).replace(',', '.')) || 0;
+    d.rest = parseInt(v('ie-rest').value) || 60; d.t = v('ie-t').value;
+    if (v('ie-reps')) d.reps = parseInt(v('ie-reps').value) || 12;
+    if (v('ie-time')) { d.time = parseInt(v('ie-time').value) || 30; d.unit = v('ie-unit').value; }
+  }
+}
+function ieSave() {
+  ieSync();
+  const d = itemEd.data;
+  if (itemEd.type === 'superset') {
+    d.items = d.items.filter(m => cleanText(m.n));
+    if (d.items.length < 2) { showToast('У суперсеті має бути щонайменше 2 вправи'); if (d.items.length < 2) while (d.items.length < 2) d.items.push({ n: '', kind: 'reps', reps: 12, kg: 0 }); renderItemEditor(); return; }
+    d.rounds = Math.max(1, Math.min(10, d.rounds));
+    d.items.forEach(m => m.n = cleanText(m.n));
+  } else {
+    if (!cleanText(d.n)) { showToast('Введіть назву вправи'); return; }
+    d.n = cleanText(d.n); d.sets = Math.max(1, Math.min(10, d.sets));
+  }
+  const items = stEdit.days[itemEd.di].items;
+  if (itemEd.ii >= 0) items[itemEd.ii] = d; else items.push(d);
+  closeItemEditor();
+  renderStageEditor();
+}
+function closeItemEditor() { document.getElementById('itemed').classList.add('hidden'); itemEd = null; }
+function fillLibraryList() {
+  const dl = document.getElementById('ex-library');
+  if (dl) dl.innerHTML = libraryNames().map(n => `<option value="${esc(n)}">`).join('');
+}
+
+// ── SUPERSETS IN THE WORKOUT SCREEN ───────────────────────
+function decorateSupersets() {
+  const exs = wo_curData.exercises;
+  exs.forEach((ex, ei) => {
+    if (!ex.ss) return;
+    const card = document.getElementById('wo-exc' + ei);
+    if (!card) return;
+    card.classList.add('ss-card');
+    if (ex.ssIdx === 0) {
+      card.classList.add('ss-first');
+      card.insertAdjacentHTML('beforebegin', `<div class="ss-head"><span class="ss-icon">⚡</span><div><b>${esc(ex.ssName || 'Суперсет')}</b><span>${ex.ssLen} вправи підряд · ${ex.sets} раунди · відпочинок ${ex.ssRest} с після раунду</span></div></div>`);
+    }
+    if (ex.ssIdx === ex.ssLen - 1) card.classList.add('ss-last');
+  });
+}
+// rest only after the last exercise of a superset round
+const _baseRestFor = restSecondsFor;
+restSecondsFor = function(ex) { if (ex.ss) return ex.ssIdx === ex.ssLen - 1 ? (ex.ssRest || 90) : 0; if (ex.rest) return ex.rest; return _baseRestFor(ex); };
+const _toggleSet2 = window.wo_toggleSet;
+window.wo_toggleSet = function(ei, si) {
+  const ex = wo_curData.exercises[ei];
+  if (!ex || !ex.ss) return _toggleSet2(ei, si);
+  const k = `${ei}-${si}`, was = !!wo_setDone[k];
+  _origToggleSet(ei, si);
+  if (!was && wo_setDone[k]) {
+    if (!wo_running && !wo_elapsed) toggleTimer();
+    const members = wo_curData.exercises.map((e, i) => [e, i]).filter(([e]) => e.ss === ex.ss);
+    const roundDone = members.every(([e, i]) => wo_setDone[`${i}-${si}`]);
+    if (roundDone) startRest(members[members.length - 1][0]);
+    else {
+      // jump to the next exercise of the superset for the same round
+      const next = members.find(([e, i]) => i > ei && !wo_setDone[`${i}-${si}`]) || members.find(([e, i]) => !wo_setDone[`${i}-${si}`]);
+      if (next) { const b = document.getElementById('wo-sets' + next[1]); if (b) { b.style.display = 'block'; document.getElementById('wo-exc' + next[1]).scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+    }
+  }
+};
 
 // ── TOAST ─────────────────────────────────────────────────
 function showToast(msg) {
@@ -6805,12 +7403,19 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
 <div id="addex" class="hidden" onclick="if(event.target.id==='addex')closeAddExercise()">
   <div class="sheet-box">
     <div class="sheet-title">Додати вправу</div>
-    <div class="td-seg" style="grid-template-columns:1fr 1fr;margin-top:12px">
-      <button class="td-seg-btn on" data-t="strength" onclick="setAddexType('strength')"><b>🏋️ Силова</b><span>підходи × повторення</span></button>
-      <button class="td-seg-btn" data-t="cardio" onclick="setAddexType('cardio')"><b>🏃 Кардіо</b><span>вид і тривалість</span></button>
+    <div class="td-seg" style="margin-top:12px">
+      <button class="td-seg-btn on" data-t="strength" onclick="setAddexType('strength')"><b>🏋️ Силова</b><span>підходи × повт.</span></button>
+      <button class="td-seg-btn" data-t="cardio" onclick="setAddexType('cardio')"><b>🏃 Кардіо</b><span>вид і хвилини</span></button>
+      <button class="td-seg-btn ss" data-t="superset" onclick="setAddexType('superset')"><b>⚡ Суперсет</b><span>2–4 вправи</span></button>
     </div>
-    <label class="td-label">Назва</label>
-    <input class="td-input" id="addex-name" placeholder="Напр. Тяга штанги в нахилі">
+    <div id="addex-name-wrap"><label class="td-label">Назва</label>
+    <input class="td-input" id="addex-name" list="ex-library" placeholder="Напр. Тяга штанги в нахилі"></div>
+    <div id="addex-superset" style="display:none">
+      <div class="td-sub" style="margin-top:10px">Вправи підряд без відпочинку, відпочинок — після всього раунду.</div>
+      <div class="td-2col"><div><label class="td-label">Раундів</label><input class="td-input" id="addex-ss-rounds" type="number" inputmode="numeric" value="3"></div>
+        <div><label class="td-label">Відпочинок після раунду, с</label><input class="td-input" id="addex-ss-rest" type="number" inputmode="numeric" value="90"></div></div>
+      <div id="addex-ss-members"></div>
+    </div>
     <div id="addex-strength">
       <div class="td-2col" style="grid-template-columns:1fr 1fr 1fr">
         <div><label class="td-label">Підходи</label><input class="td-input" id="addex-sets" type="number" inputmode="numeric" value="3"></div>
@@ -6830,6 +7435,10 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
     <button class="td-btn ghost" onclick="closeAddExercise()">Скасувати</button>
   </div>
 </div>
+
+<!-- STAGE ITEM EDITOR -->
+<div id="itemed" class="hidden" onclick="if(event.target.id==='itemed')closeItemEditor()"><div class="sheet-box sum-box" id="itemed-body"></div></div>
+<datalist id="ex-library"></datalist>
 
 <!-- CONFIRM SHEET -->
 <div id="sheet" class="hidden" onclick="if(event.target.id==='sheet')closeSheet()">
