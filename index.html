@@ -1540,8 +1540,7 @@
   .tech-open { display: block; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); margin: 10px 0 0; font-family: 'Inter', sans-serif; }
   .tech-btn { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 4px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
     background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.4); color: var(--accent); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; }
-  .px-tile.px-tech { cursor: pointer; }
-  .px-play { font-style: normal; color: var(--accent); font-weight: 600; }
+  .px-play { font-style: normal; color: var(--accent); opacity: .7; font-weight: 500; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -6748,7 +6747,7 @@ function pickerHtml() {
     const rs = restSecondsFor(ex);
     const kg = rec ? `<span class="px-kg px-${rec.dir}">${rec.dir === 'up' ? '↑ ' : rec.dir === 'down' ? '↓ ' : ''}${fmtKg(rec.kg)} кг</span>` : '<span class="px-kg px-none">без ваги</span>';
     const hasTech = !!techFor(ex.n);
-    return `<div class="px-tile ${hasTech ? 'px-tech' : ''}" ${hasTech ? `onclick="openTech('${esc(ex.n).replace(/'/g, "\\'")}')"` : ''}><span class="px-num">${++num}</span><div class="px-main"><b>${esc(ex.n.replace(/^⚡\s*/, ''))}</b><span>${vol}${rs ? ` · відпочинок ${rs} с` : ''}${hasTech ? ' · <em class="px-play">▶ техніка</em>' : ''}</span></div>${kg}</div>`;
+    return `<div class="px-tile"><span class="px-num">${++num}</span><div class="px-main"><b>${esc(ex.n.replace(/^⚡\s*/, ''))}</b><span>${vol}${rs ? ` · відпочинок ${rs} с` : ''}${hasTech ? ' · <em class="px-play">+ техніка</em>' : ''}</span></div>${kg}</div>`;
   };
   let rows = '';
   for (let i = 0; i < data.exercises.length; i++) {
