@@ -1304,6 +1304,21 @@
     .nav-main-btn:first-child { flex-grow: 0.9; }
     .nav-main-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
   }
+  .td-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .td-seg-btn { border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7);
+    border-radius: 12px; padding: 9px 4px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font-family: 'Inter', sans-serif; }
+  .td-seg-btn b { font-size: 12px; } .td-seg-btn span { font-size: 10px; opacity: .7; }
+  .td-seg-btn.on { background: var(--accent); color: #0a0a0a; border-color: var(--accent); }
+  .td-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .td-pick-btn { text-align: left; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: var(--text);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-family: 'Inter', sans-serif; }
+  .td-pick-l { font-weight: 800; font-size: 15px; color: var(--accent); }
+  .td-pick-t { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.3; }
+  .td-pick-btn.on { background: var(--accent); border-color: var(--accent); }
+  .td-pick-btn.on .td-pick-l, .td-pick-btn.on .td-pick-t { color: #0a0a0a; }
+  .td-ask { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(71,200,255,0.08); border: 1px solid rgba(71,200,255,0.3);
+    font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.45; }
+  .td-ask b { color: var(--text); }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -5051,8 +5066,10 @@ window.openWorkout = function(phase, dayId, opts = {}) {
   wo_prev = {};
   wo_userTouched = {};
   wo_pendingCardio = null;
+  wo_curWIP = opts.weekInPhase || 1;
   document.getElementById('wo-ex-list').innerHTML = '';
   _origOpenWorkout(phase, dayId);
+  if (opts.date) document.getElementById('wo-date').value = opts.date;
   const draft = opts.restore || ((existing && existing.phase === phase && existing.dayId === dayId) ? existing : null);
   applyRecommendations(myHistory || []);
   if (draft) applyDraft(draft);
@@ -5060,10 +5077,9 @@ window.openWorkout = function(phase, dayId, opts = {}) {
   if (!myHistory) loadHistory().then(h => { if (wo_curData === WORKOUT_DATA[phase][dayId]) { applyRecommendations(h); wo_renderExercises(); } });
 };
 
+let wo_curWIP = 1;
 function applyRecommendations(hist) {
-  const prog = getProgram();
-  const pos = prog ? programPos(prog, new Date()) : null;
-  const wip = pos && pos.phase === wo_curPhase ? pos.weekInPhase : 1;
+  const wip = wo_curWIP || 1;
   wo_curData.exercises.forEach((ex, ei) => {
     const key = exKey(ex.n);
     const sessions = exerciseSessions(key, hist);
@@ -6023,12 +6039,12 @@ async function _loadTrainStatsInner() {
 }
 
 // ══════════════════════════════════════════════════════════
-// PERSONAL CABINET: program schedule, Today, weekly reports, profile
+// PERSONAL CABINET: Today (weight + workout picker), weekly reports, profile
 // ══════════════════════════════════════════════════════════
 const WD = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const WD_FULL = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
 const PHASE_NAME = { 1: 'Адаптація', 2: 'Прогресія', 3: 'Інтенсифікація' };
-const PROGRAM_WEEKS = 12;
+const LETTER_UA = { A: 'А', B: 'Б', C: 'В', D: 'Г' };
 let myMeas = [];
 let myProfile = null;
 
@@ -6037,50 +6053,34 @@ function todayMid() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function fmtDate(d) { return d.toLocaleDateString('uk', { day: 'numeric', month: 'long' }); }
 function fmtShort(d) { return d.toLocaleDateString('uk', { day: 'numeric', month: 'short' }).replace('.', ''); }
+function mondayOf(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
-// ── PROGRAM SETTINGS (kept in the account, so every device sees them) ──
-function getProgram() {
-  const p = currentUser?.user_metadata?.program;
-  return p && p.start && Array.isArray(p.days) && p.days.length === 4 ? p : null;
+// Kept for compatibility with older code paths (no fixed schedule any more)
+function getProgram() { return null; }
+function programPos() { return null; }
+
+// ── WORKOUT PICKER STATE ──────────────────────────────────
+// week = 1..12 → phase = ceil(week/4), weekInPhase = (week-1)%4+1
+let sel = null;
+function loadSel() {
+  try { sel = JSON.parse(localStorage.getItem('wo_sel_v1') || 'null'); } catch (e) { sel = null; }
+  if (!sel || !sel.week) {
+    const last = (myHistory || [])[0];
+    sel = { week: last ? (last.phase - 1) * 4 + 1 : 1 };
+  }
+  sel.date = localISO(new Date());
+  sel.letter = suggestLetter();
 }
-async function saveProgram(start, days) {
-  const { data, error } = await sb.auth.updateUser({ data: { program: { start, days } } });
-  if (error) { showToast('⚠️ ' + error.message); return false; }
-  currentUser = data.user;
-  return true;
+function saveSel() { try { localStorage.setItem('wo_sel_v1', JSON.stringify({ week: sel.week })); } catch (e) {} }
+function selPhase() { return Math.ceil(sel.week / 4); }
+function selWIP() { return ((sel.week - 1) % 4) + 1; }
+function doneThisWeek() {
+  const mon = mondayOf(new Date()), sun = addDays(mon, 6);
+  return (myHistory || []).filter(w => { const d = parseISO(w.date); return d >= mon && d <= sun; });
 }
-function orderedDays(prog) {
-  const sd = parseISO(prog.start).getDay();
-  return [...prog.days].sort((a, b) => ((a - sd + 7) % 7) - ((b - sd + 7) % 7));
-}
-function programPos(prog, date) {
-  const d = new Date(date); d.setHours(0, 0, 0, 0);
-  const start = parseISO(prog.start);
-  const diff = Math.round((d - start) / 86400000);
-  if (diff < 0) return { before: true, daysUntil: -diff, week: 0, phase: 1, weekInPhase: 1, weekStart: start };
-  const week = Math.floor(diff / 7) + 1;
-  const weekStart = addDays(start, (week - 1) * 7);
-  if (week > PROGRAM_WEEKS) return { finished: true, week, phase: 3, weekInPhase: 4, weekStart };
-  const phase = Math.ceil(week / 4);
-  return { week, phase, weekInPhase: ((week - 1) % 4) + 1, weekStart };
-}
-function letterForDate(prog, date) {
-  const i = orderedDays(prog).indexOf(date.getDay());
-  return i >= 0 ? 'ABCD'[i] : null;
-}
-// The 4 planned sessions of a program week, with status
-function weekSessions(prog, weekStart, hist) {
-  const today = todayMid();
-  const end = addDays(weekStart, 6);
-  const inWeek = hist.filter(w => { const d = parseISO(w.date); return d >= weekStart && d <= end; });
-  return orderedDays(prog).map((dow, i) => {
-    const letter = 'ABCD'[i];
-    const off = (dow - weekStart.getDay() + 7) % 7;
-    const date = addDays(weekStart, off);
-    const done = inWeek.find(w => w.day_id === letter);
-    let status = done ? 'done' : date < today ? 'missed' : +date === +today ? 'today' : 'upcoming';
-    return { letter, date, status, workout: done };
-  });
+function suggestLetter() {
+  const done = new Set(doneThisWeek().map(w => w.day_id));
+  return ['A', 'B', 'C', 'D'].find(l => !done.has(l)) || 'A';
 }
 
 // ── STATS HELPERS ─────────────────────────────────────────
@@ -6098,11 +6098,10 @@ function weightAtOrBefore(date) {
   const rows = myMeas.filter(m => m.weight_kg && m.date <= key);
   return rows.length ? { date: rows[rows.length - 1].date, kg: +rows[rows.length - 1].weight_kg } : null;
 }
-function weekReport(prog, weekStart, hist) {
+function weekReport(weekStart, hist) {
   const end = addDays(weekStart, 6);
   const wos = hist.filter(w => { const d = parseISO(w.date); return d >= weekStart && d <= end; });
-  const sessions = weekSessions(prog, weekStart, hist);
-  const doneLetters = new Set(wos.map(w => w.day_id));
+  const letters = ['A', 'B', 'C', 'D'].map(l => ({ letter: l, done: wos.some(w => w.day_id === l) }));
   const tonnage = wos.reduce((a, w) => a + workoutTonnage(w), 0);
   const cardio = wos.reduce((a, w) => a + workoutCardioMin(w), 0);
   const durs = wos.filter(w => w.duration_seconds > 60).map(w => w.duration_seconds);
@@ -6111,8 +6110,8 @@ function weekReport(prog, weekStart, hist) {
   const wPrev = weightAtOrBefore(addDays(weekStart, -1));
   const inWeekWeight = wEnd && parseISO(wEnd.date) >= weekStart ? wEnd : null;
   return {
-    weekStart, end, sessions, count: wos.length,
-    planned: 4, adherence: Math.min(100, Math.round([...doneLetters].filter(l => 'ABCD'.includes(l)).length / 4 * 100)),
+    weekStart, end, letters, count: wos.length, planned: 4,
+    adherence: Math.min(100, Math.round(letters.filter(x => x.done).length / 4 * 100)),
     tonnage, cardio, avgDur, weight: inWeekWeight,
     weightDelta: inWeekWeight && wPrev ? +(inWeekWeight.kg - wPrev.kg).toFixed(1) : null
   };
@@ -6132,6 +6131,7 @@ async function loadMyProfile() {
 async function afterLoginReady() {
   showMainSection('today');
   await Promise.all([loadHistory(true), loadMeas(), loadMyProfile()]);
+  sel = null;
   renderToday();
   const d = readDraft();
   if (d && draftDoneCount(d) > 0 && Date.now() - d.ts < 3 * 3600 * 1000) resumeDraft();
@@ -6140,104 +6140,143 @@ async function afterLoginReady() {
 // ── TODAY ─────────────────────────────────────────────────
 function renderToday() {
   if (!currentUser) return;
-  const prog = getProgram();
-  const hist = myHistory || [];
-  renderReminders(prog);
-  const main = document.getElementById('today-main');
-  const weekBox = document.getElementById('today-week');
-  if (!prog) { main.innerHTML = programSetupHtml(); weekBox.innerHTML = ''; updateDayCount(); document.getElementById('ps-start').onchange = updateDayCount; return; }
-
-  const today = todayMid();
-  const pos = programPos(prog, today);
-  let html = '';
-
-  if (pos.before) {
-    const start = parseISO(prog.start);
-    html += `<div class="td-card td-hero">
-      <div class="td-kicker">Старт програми</div>
-      <div class="td-big">${WD_FULL[start.getDay()]}, ${fmtDate(start)}</div>
-      <div class="td-sub">${pos.daysUntil === 1 ? 'Уже завтра' : 'Через ' + pos.daysUntil + ' дн.'} · 12 тижнів · 4 тренування на тиждень</div>
-    </div>`;
-    html += workoutPreviewHtml(1, 'A', 1, hist, 'Перше тренування', start);
-    main.innerHTML = html; weekBox.innerHTML = ''; return;
-  }
-  if (pos.finished) {
-    html += `<div class="td-card td-hero"><div class="td-kicker">Програму завершено 🎉</div>
-      <div class="td-big">12 тижнів позаду</div>
-      <div class="td-sub">Подивіться «Тижні», щоб порівняти старт і фініш. Нову програму можна почати в «Профілі», змінивши дату старту.</div></div>`;
-    main.innerHTML = html; weekBox.innerHTML = ''; return;
-  }
-
-  const sessions = weekSessions(prog, pos.weekStart, hist);
-  const pct = Math.round(((pos.week - 1) * 7 + Math.round((today - pos.weekStart) / 86400000) + 1) / (PROGRAM_WEEKS * 7) * 100);
-  html += `<div class="td-card td-hero">
-    <div class="td-kicker">Тиждень ${pos.week} з ${PROGRAM_WEEKS} · Фаза ${pos.phase} — ${PHASE_NAME[pos.phase]}</div>
-    <div class="td-progress"><div style="width:${pct}%"></div></div>
-    <div class="td-week-strip">${sessions.map(s => `
-      <div class="td-sess s-${s.status}" ${s.status !== 'done' ? `onclick="window.openWorkout(${pos.phase},'${s.letter}')"` : ''}>
-        <div class="td-sess-dot">${s.status === 'done' ? '✓' : s.status === 'missed' ? '!' : s.letter === 'A' ? 'А' : s.letter === 'B' ? 'Б' : s.letter === 'C' ? 'В' : 'Г'}</div>
-        <div class="td-sess-day">${WD[s.date.getDay()]} ${s.date.getDate()}</div>
-      </div>`).join('')}
-    </div>
-  </div>`;
-
-  const todays = sessions.find(s => +s.date === +today);
-  const missed = sessions.filter(s => s.status === 'missed');
-  const next = sessions.find(s => s.status === 'upcoming');
-
-  if (todays && todays.status === 'done') {
-    const w = todays.workout;
-    html += `<div class="td-card td-done"><div class="td-kicker">Сьогодні</div>
-      <div class="td-big">✓ ${esc(w.day_name)}</div>
-      <div class="td-sub">${w.duration_seconds >= 60 ? Math.round(w.duration_seconds / 60) + ' хв · ' : ''}тоннаж ${fmtTon(workoutTonnage(w))}${workoutCardioMin(w) ? ' · кардіо ' + workoutCardioMin(w) + ' хв' : ''}</div>
-      <div class="td-sub">Відпочинок і білок 🥩 — відновлення теж частина програми.</div></div>`;
-  } else if (todays) {
-    html += workoutPreviewHtml(pos.phase, todays.letter, pos.weekInPhase, hist, 'Сьогодні за планом');
-  } else {
-    html += `<div class="td-card"><div class="td-kicker">Сьогодні</div>
-      <div class="td-big">День відпочинку</div>
-      <div class="td-sub">${next || missed.length ? 'Легка прогулянка 30 хв — і все.' : 'Тиждень виконано! Повний відпочинок.'}</div></div>`;
-  }
-  if (missed.length) {
-    const m = missed[0];
-    html += `<div class="td-card td-warn"><div class="td-kicker">Пропущено цього тижня</div>
-      <div class="td-row"><div><b>${WORKOUT_DATA[pos.phase][m.letter].name}</b><div class="td-sub">${WD_FULL[m.date.getDay()]}, ${fmtShort(m.date)}</div></div>
-      <button class="td-btn sm" onclick="window.openWorkout(${pos.phase},'${m.letter}')">Зробити</button></div>
-      <div class="td-sub">Можна надолужити в день відпочинку, але не робіть два силові тренування підряд.</div></div>`;
-  }
-  if (next && (!todays || todays.status === 'done')) {
-    html += `<div class="td-card"><div class="td-kicker">Наступне</div>
-      <div class="td-row"><div><b>${WORKOUT_DATA[pos.phase][next.letter].name}</b><div class="td-sub">${WD_FULL[next.date.getDay()]}, ${fmtShort(next.date)}</div></div>
-      <button class="td-btn sm ghost" onclick="window.openWorkout(${pos.phase},'${next.letter}')">Переглянути</button></div></div>`;
-  }
-  main.innerHTML = html;
-
-  const r = weekReport(prog, pos.weekStart, hist);
-  weekBox.innerHTML = `<div class="td-card"><div class="td-kicker">Цей тиждень</div>${reportTilesHtml(r)}
+  if (!sel) loadSel();
+  document.getElementById('today-reminders').innerHTML = draftCardHtml() + measCardHtml();
+  document.getElementById('today-main').innerHTML = weightCardHtml() + pickerHtml();
+  const r = weekReport(mondayOf(new Date()), myHistory || []);
+  document.getElementById('today-week').innerHTML = `<div class="td-card"><div class="td-kicker">Цей тиждень</div>
+    <div class="td-week-strip sm">${r.letters.map(x => `<div class="td-sess ${x.done ? 's-done' : ''}"><div class="td-sess-dot">${x.done ? '✓' : LETTER_UA[x.letter]}</div><div class="td-sess-day">День ${LETTER_UA[x.letter]}</div></div>`).join('')}</div>
+    ${reportTilesHtml(r)}
     <button class="td-link" onclick="showSection('reports', document.getElementById('subbtn-reports'))">Усі тижні →</button></div>`;
 }
 
-function workoutPreviewHtml(phase, letter, weekInPhase, hist, kicker, dateHint) {
-  const data = WORKOUT_DATA[phase][letter];
+// ── WEIGHT CARD ───────────────────────────────────────────
+let weighOpen = false;
+function weekKey() { return localISO(mondayOf(new Date())); }
+function weighSkipped() { try { return localStorage.getItem('weigh_skip') === weekKey(); } catch (e) { return false; } }
+function weightCardHtml() {
+  const rows = myMeas.filter(m => m.weight_kg);
+  const last = rows[rows.length - 1];
+  const prev = rows[rows.length - 2];
+  const days = last ? Math.round((todayMid() - parseISO(last.date)) / 86400000) : null;
+  const due = !last || days >= 7;
+  const target = myProfile?.target_weight_kg ? +myProfile.target_weight_kg : null;
+  const start = myProfile?.start_weight_kg ? +myProfile.start_weight_kg : null;
+
+  let head = `<div class="td-row"><div>
+      <div class="td-kicker">Моя вага</div>
+      <div class="td-big">${last ? fmtKg(+last.weight_kg) + ' кг' : '—'}</div>
+      <div class="td-sub">${last ? (days === 0 ? 'зважено сьогодні' : days === 1 ? 'зважено вчора' : `зважено ${fmtShort(parseISO(last.date))} (${days} дн. тому)`) : 'ще немає зважувань'}${prev && last ? ` · ${(+last.weight_kg - +prev.weight_kg) > 0 ? '+' : ''}${fmtKg(+(+last.weight_kg - +prev.weight_kg).toFixed(1))} кг до попереднього` : ''}</div>
+      ${last && target ? `<div class="td-sub">До цілі ${fmtKg(target)} кг: ще ${fmtKg(Math.max(0, +(+last.weight_kg - target).toFixed(1)))} кг${start && Math.abs(start - +last.weight_kg) >= 0.1 ? ` · від старту ${start > +last.weight_kg ? '−' : '+'}${fmtKg(Math.abs(+(start - +last.weight_kg).toFixed(1)))} кг` : ''}</div>` : ''}
+    </div>
+    ${!weighOpen ? `<button class="td-btn sm ghost" onclick="weighOpen=true;renderToday()">Оновити</button>` : ''}</div>`;
+
+  let body = '';
+  if (weighOpen) {
+    body = `<div class="rm-actions" style="margin-top:12px">
+      <input type="number" class="td-input sm" id="rm-weight" inputmode="decimal" step="0.1" placeholder="кг" value="">
+      <button class="td-btn sm" onclick="quickWeigh()">Зберегти</button>
+      <button class="td-btn sm ghost" onclick="weighOpen=false;renderToday()">Скасувати</button></div>`;
+  } else if (due && !weighSkipped()) {
+    body = `<div class="td-ask"><b>⚖️ Час зважитися</b> — раз на тиждень, краще вранці натщесерце. Зважитися зараз?
+      <div class="rm-actions"><button class="td-btn sm" onclick="weighOpen=true;renderToday();setTimeout(()=>document.getElementById('rm-weight')?.focus(),50)">Так</button>
+      <button class="td-btn sm ghost" onclick="skipWeigh()">Ні${last ? `, лишити ${fmtKg(+last.weight_kg)} кг` : ''}</button></div></div>`;
+  }
+  return `<div class="td-card">${head}${body}
+    <button class="td-link" onclick="showMainSection('progress')">Графік ваги і заміри →</button></div>`;
+}
+function skipWeigh() { try { localStorage.setItem('weigh_skip', weekKey()); } catch (e) {} renderToday(); }
+async function quickWeigh() {
+  const v = parseFloat(String(document.getElementById('rm-weight').value).replace(',', '.'));
+  if (!v || v < 30 || v > 300) { showToast('Введіть вагу в кг'); return; }
+  const { error } = await sb.from('measurements').upsert(
+    { user_id: currentUser.id, date: localISO(new Date()), weight_kg: v }, { onConflict: 'user_id,date' });
+  if (error) { showToast('⚠️ Не збережено: ' + error.message); return; }
+  await loadMeas();
+  weighOpen = false;
+  showToast(`✓ Вага ${fmtKg(v)} кг збережена`);
+  renderToday();
+}
+
+// ── WORKOUT PICKER ────────────────────────────────────────
+function pickerHtml() {
+  const phase = selPhase(), wip = selWIP();
+  const doneSet = new Set(doneThisWeek().map(w => w.day_id));
+  const data = WORKOUT_DATA[phase][sel.letter];
   let hasHist = false;
   const rows = data.exercises.map(ex => {
-    const rec = recommend(ex, phase, weekInPhase, hist);
+    const rec = recommend(ex, phase, wip, myHistory || []);
     if (rec && rec.dir !== 'plan') hasHist = true;
-    const kind = exKind(ex);
-    const vol = kind === 'reps' ? `${ex.sets}×${ex.reps}` : ex.note;
+    const vol = exKind(ex) === 'reps' ? `${ex.sets}×${ex.reps}` : ex.note;
     const kg = rec ? `<span class="td-kg td-${rec.dir}">${rec.dir === 'up' ? '↑ ' : rec.dir === 'down' ? '↓ ' : ''}${fmtKg(rec.kg)} кг</span>` : '';
     return `<div class="td-ex"><div class="td-ex-n">${esc(ex.n)}</div><div class="td-ex-v">${vol}${kg}</div></div>`;
   }).join('');
   const draft = readDraft();
-  const isDraft = draft && draft.phase === phase && draft.dayId === letter && draftDoneCount(draft) > 0;
-  return `<div class="td-card td-workout">
-    <div class="td-kicker">${kicker}${dateHint ? ' · ' + fmtShort(dateHint) : ''}</div>
-    <div class="td-big">${data.name}</div>
-    ${rows}
-    ${data.cardio ? `<div class="td-cardio">${esc(data.cardio)}</div>` : ''}
-    <button class="td-btn" onclick="${isDraft ? 'resumeDraft()' : `window.openWorkout(${phase},'${letter}')`}">${isDraft ? '↺ Продовжити тренування' : '▶ Почати тренування'}</button>
-    <div class="td-hint">${hasHist ? 'Ваги підібрані з ваших минулих результатів. ↑ — час додати вагу.' : 'Стартові ваги з плану. Якщо легко — додавайте, важко — зменшуйте, техніка понад усе.'}</div>
+  const isDraft = draft && draft.phase === phase && draft.dayId === sel.letter && draftDoneCount(draft) > 0;
+
+  return `<div class="td-card td-hero">
+    <div class="td-kicker">Тренування</div>
+
+    <label class="td-label">Дата</label>
+    <input type="date" class="td-input" id="pk-date" value="${sel.date}" onchange="sel.date=this.value">
+
+    <label class="td-label">Етап</label>
+    <div class="td-seg">${[1, 2, 3].map(p => `<button class="td-seg-btn ${p === phase ? 'on' : ''}" onclick="pickPhase(${p})">
+      <b>${PHASE_NAME[p]}</b><span>тижні ${(p - 1) * 4 + 1}–${p * 4}</span></button>`).join('')}</div>
+
+    <label class="td-label">Тиждень</label>
+    <div class="td-chips">${[1, 2, 3, 4].map(i => { const w = (phase - 1) * 4 + i; return `<button class="td-chip ${w === sel.week ? 'on' : ''}" onclick="pickWeek(${w})">${w}</button>`; }).join('')}</div>
+
+    <label class="td-label">Що тренуємо</label>
+    <div class="td-pick">${['A', 'B', 'C', 'D'].map(l => { const d = WORKOUT_DATA[phase][l]; const title = d.name.split('—')[1]?.trim() || d.name; return `
+      <button class="td-pick-btn ${l === sel.letter ? 'on' : ''}" onclick="pickLetter('${l}')">
+        <span class="td-pick-l">${LETTER_UA[l]}${doneSet.has(l) ? ' ✓' : ''}</span><span class="td-pick-t">${esc(title)}</span></button>`; }).join('')}</div>
+    <div class="td-sub" style="margin-top:6px">✓ — уже зроблено цього тижня</div>
+
+    <div class="td-preview">
+      <div class="td-big" style="font-size:17px;margin-top:14px">${data.name}</div>
+      ${rows}
+      ${data.cardio ? `<div class="td-cardio">${esc(data.cardio)}</div>` : ''}
+    </div>
+    <button class="td-btn" onclick="${isDraft ? 'resumeDraft()' : 'startPicked()'}">${isDraft ? '↺ Продовжити тренування' : '▶ Почати тренування'}</button>
+    <div class="td-hint">${hasHist ? 'Ваги підібрані з ваших минулих результатів. ↑ — час додати вагу.' : 'Стартові ваги з плану. Легко — додавайте, важко — зменшуйте; техніка понад усе.'}</div>
   </div>`;
+}
+function pickPhase(p) { sel.week = (p - 1) * 4 + 1; saveSel(); renderToday(); }
+function pickWeek(w) { sel.week = w; saveSel(); renderToday(); }
+function pickLetter(l) { sel.letter = l; renderToday(); }
+function startPicked() {
+  sel.date = document.getElementById('pk-date').value || localISO(new Date());
+  saveSel();
+  window.openWorkout(selPhase(), sel.letter, { weekInPhase: selWIP(), date: sel.date });
+}
+
+// ── REMINDER CARDS ────────────────────────────────────────
+function dismissed(key) { try { return localStorage.getItem('dismiss_' + key) === localISO(new Date()); } catch (e) { return false; } }
+function dismiss(key) { try { localStorage.setItem('dismiss_' + key, localISO(new Date())); } catch (e) {} renderToday(); }
+function draftCardHtml() {
+  const draft = readDraft();
+  if (!draft || draftDoneCount(draft) === 0) return '';
+  const d = WORKOUT_DATA[draft.phase][draft.dayId];
+  return `<div class="rm-card rm-draft"><div class="rm-ico">⏸</div><div class="rm-body">
+    <b>Незавершене тренування</b><span>${d.name} · відмічено ${draftDoneCount(draft)} підх.</span>
+    <div class="rm-actions"><button class="td-btn sm" onclick="resumeDraft()">Продовжити</button>
+    <button class="td-btn sm ghost" onclick="discardDraft()">Видалити</button></div></div></div>`;
+}
+function measCardHtml() {
+  const lastWaist = [...myMeas].reverse().find(m => m.waist_cm);
+  const need = lastWaist ? (todayMid() - parseISO(lastWaist.date)) / 86400000 >= 28 : true;
+  if (!need || dismissed('meas')) return '';
+  return `<div class="rm-card"><div class="rm-ico">📏</div><div class="rm-body">
+    <b>Час зробити заміри</b><span>${lastWaist ? 'Минув місяць з останніх замірів.' : 'Стартові заміри — точка відліку.'} Талія, груди, стегна, біцепс — раз на місяць.</span>
+    <div class="rm-actions"><button class="td-btn sm" onclick="showMainSection('progress')">Внести заміри</button>
+    <button class="td-btn sm ghost" onclick="dismiss('meas')">Пізніше</button></div></div></div>`;
+}
+function discardDraft() {
+  openSheet('Видалити незавершене тренування?', 'Відмічені підходи не збережуться.', [
+    { label: 'Видалити', cls: 'danger', fn: () => { clearDraft(); renderToday(); } },
+    { label: 'Скасувати', fn: () => {} }
+  ]);
 }
 
 function reportTilesHtml(r) {
@@ -6250,118 +6289,24 @@ function reportTilesHtml(r) {
   </div>`;
 }
 
-// ── PROGRAM SETUP ─────────────────────────────────────────
-function defaultStart() { const d = todayMid(); return addDays(d, (7 - d.getDay()) % 7); } // this/next Sunday
-function programSetupHtml(prog) {
-  const start = prog ? prog.start : localISO(defaultStart());
-  const days = prog ? prog.days : [0, 2, 4, 6];
-  return `<div class="td-card td-hero">
-    <div class="td-kicker">${prog ? 'Розклад програми' : 'Налаштуймо програму'}</div>
-    ${prog ? '' : '<div class="td-sub" style="margin-bottom:12px">Вкажіть, коли стартуєте і в які дні тренуєтесь. Застосунок сам рахуватиме тиждень, фазу і день.</div>'}
-    <label class="td-label">Дата старту (тиждень 1)</label>
-    <input type="date" class="td-input" id="ps-start" value="${start}">
-    <label class="td-label">4 дні тренувань · <span id="ps-count">вибрано ${days.length} з 4</span></label>
-    <div class="td-chips" id="ps-days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="td-chip ${days.includes(d) ? 'on' : ''}" data-d="${d}" onclick="this.classList.toggle('on'); updateDayCount()">${WD[d]}</button>`).join('')}</div>
-    <div class="td-sub" id="ps-map"></div>
-    <button class="td-btn" onclick="submitProgram()">Зберегти розклад</button>
-    <div class="td-hint">Порада: між силовими днями — день відпочинку. Наприклад Нд/Вт/Чт/Сб.</div>
-  </div>`;
-}
-function updateDayCount() {
-  const days = [...document.querySelectorAll('#ps-days .td-chip.on')].map(b => +b.dataset.d);
-  const c = document.getElementById('ps-count');
-  if (c) { c.textContent = `вибрано ${days.length} з 4`; c.style.color = days.length === 4 ? 'var(--green)' : '#ffb347'; }
-  const m = document.getElementById('ps-map');
-  const startEl = document.getElementById('ps-start');
-  if (!m || !startEl || !startEl.value) return;
-  if (days.length !== 4) { m.textContent = days.length < 4 ? `Виберіть ще ${4 - days.length} — по одному дню на А, Б, В, Г.` : `Забагато: залиште 4 дні.`; return; }
-  const ord = orderedDays({ start: startEl.value, days });
-  m.textContent = ord.map((d, i) => `${WD[d]} — День ${'АБВГ'[i]}`).join(' · ');
-}
-async function submitProgram() {
-  const start = document.getElementById('ps-start').value;
-  const days = [...document.querySelectorAll('#ps-days .td-chip.on')].map(b => +b.dataset.d);
-  if (!start) { showToast('Вкажіть дату старту'); return; }
-  if (days.length !== 4) { showToast(`Вибрано ${days.length} дн. — потрібно рівно 4`); return; }
-  if (!days.includes(parseISO(start).getDay())) { showToast(`Дата старту — ${WD_FULL[parseISO(start).getDay()]}: позначте і цей день`); return; }
-  if (await saveProgram(start, days)) { showToast('✓ Розклад збережено'); showMainSection('today'); }
-}
-
-// ── REMINDERS ─────────────────────────────────────────────
-function dismissed(key) { try { return localStorage.getItem('dismiss_' + key) === localISO(new Date()); } catch (e) { return false; } }
-function dismiss(key) { try { localStorage.setItem('dismiss_' + key, localISO(new Date())); } catch (e) {} renderToday(); }
-
-function renderReminders(prog) {
-  const box = document.getElementById('today-reminders');
-  let html = '';
-  const draft = readDraft();
-  if (draft && draftDoneCount(draft) > 0) {
-    const d = WORKOUT_DATA[draft.phase][draft.dayId];
-    html += `<div class="rm-card rm-draft"><div class="rm-ico">⏸</div><div class="rm-body">
-      <b>Незавершене тренування</b><span>${d.name} · відмічено ${draftDoneCount(draft)} підх.</span>
-      <div class="rm-actions"><button class="td-btn sm" onclick="resumeDraft()">Продовжити</button>
-      <button class="td-btn sm ghost" onclick="discardDraft()">Видалити</button></div></div></div>`;
-  }
-  const today = todayMid();
-  const lastW = [...myMeas].reverse().find(m => m.weight_kg);
-  const daysSinceW = lastW ? Math.round((today - parseISO(lastW.date)) / 86400000) : null;
-  const needWeigh = lastW ? (daysSinceW >= 7 || (today.getDay() === 1 && daysSinceW > 0)) : true;
-  if (needWeigh && !dismissed('weigh')) {
-    html += `<div class="rm-card"><div class="rm-ico">⚖️</div><div class="rm-body">
-      <b>${today.getDay() === 1 ? 'Понеділок — час зважитися' : 'Час зважитися'}</b>
-      <span>${lastW ? `Останнє зважування ${daysSinceW} дн. тому: ${fmtKg(+lastW.weight_kg)} кг.` : 'Ще немає жодного зважування.'} Найточніше — вранці натщесерце.</span>
-      <div class="rm-actions"><input type="number" class="td-input sm" id="rm-weight" inputmode="decimal" step="0.1" placeholder="кг">
-      <button class="td-btn sm" onclick="quickWeigh()">Зберегти</button>
-      <button class="td-btn sm ghost" onclick="dismiss('weigh')">Пізніше</button></div></div></div>`;
-  }
-  const lastWaist = [...myMeas].reverse().find(m => m.waist_cm);
-  const startRef = prog ? parseISO(prog.start) : null;
-  const needMeas = lastWaist ? (today - parseISO(lastWaist.date)) / 86400000 >= 28 : (!startRef || today >= startRef);
-  if (needMeas && !dismissed('meas')) {
-    html += `<div class="rm-card"><div class="rm-ico">📏</div><div class="rm-body">
-      <b>Час зробити заміри</b><span>${lastWaist ? 'Минув місяць з останніх замірів.' : 'Стартові заміри — точка відліку для прогресу.'} Талія, груди, стегна, біцепс.</span>
-      <div class="rm-actions"><button class="td-btn sm" onclick="showMainSection('progress')">Внести заміри</button>
-      <button class="td-btn sm ghost" onclick="dismiss('meas')">Пізніше</button></div></div></div>`;
-  }
-  box.innerHTML = html;
-}
-function discardDraft() {
-  openSheet('Видалити незавершене тренування?', 'Відмічені підходи не збережуться.', [
-    { label: 'Видалити', cls: 'danger', fn: () => { clearDraft(); renderToday(); } },
-    { label: 'Скасувати', fn: () => {} }
-  ]);
-}
-async function quickWeigh() {
-  const v = parseFloat(String(document.getElementById('rm-weight').value).replace(',', '.'));
-  if (!v || v < 30 || v > 300) { showToast('Введіть вагу в кг'); return; }
-  const { error } = await sb.from('measurements').upsert(
-    { user_id: currentUser.id, date: localISO(new Date()), weight_kg: v }, { onConflict: 'user_id,date' });
-  if (error) { showToast('⚠️ ' + error.message); return; }
-  await loadMeas();
-  showToast('✓ Вагу збережено');
-  renderToday();
-}
-
-// ── WEEKLY REPORTS ────────────────────────────────────────
+// ── WEEKLY REPORTS (calendar weeks, Mon–Sun) ──────────────
 function renderReports() {
   const list = document.getElementById('reports-list');
-  const prog = getProgram();
-  if (!prog) { list.innerHTML = '<div class="empty-hist"><span class="big">🗓</span>Спершу задайте розклад у «Сьогодні».</div>'; return; }
-  const pos = programPos(prog, todayMid());
-  if (pos.before) { list.innerHTML = `<div class="empty-hist"><span class="big">🗓</span>Звіти з'являться після старту — ${fmtDate(parseISO(prog.start))}.</div>`; return; }
   const hist = myHistory || [];
-  const lastWeek = Math.min(pos.week, PROGRAM_WEEKS);
-  const reps = [];
-  for (let wk = 1; wk <= lastWeek; wk++) reps.push({ wk, r: weekReport(prog, addDays(parseISO(prog.start), (wk - 1) * 7), hist) });
-  list.innerHTML = reps.reverse().map(({ wk, r }, i, arr) => {
-    const prev = arr[i + 1]?.r;
+  if (!hist.length) { list.innerHTML = '<div class="empty-hist"><span class="big">🗓</span>Звіти зʼявляться після першого збереженого тренування.</div>'; return; }
+  const first = mondayOf(parseISO(hist[hist.length - 1].date));
+  const cur = mondayOf(new Date());
+  const weeks = [];
+  for (let d = new Date(cur); d >= first && weeks.length < 26; d = addDays(d, -7)) weeks.push(new Date(d));
+  const reps = weeks.map(w => weekReport(w, hist));
+  list.innerHTML = reps.map((r, i) => {
+    const prev = reps[i + 1];
     const tonDelta = prev && prev.tonnage ? Math.round((r.tonnage - prev.tonnage) / prev.tonnage * 100) : null;
-    const current = wk === pos.week;
+    const current = i === 0;
     return `<div class="td-card">
-      <div class="td-row"><div><div class="td-kicker">Тиждень ${wk} · Фаза ${Math.ceil(wk / 4)}${current ? ' · поточний' : ''}</div>
-        <div class="td-sub">${fmtShort(r.weekStart)} – ${fmtShort(r.end)}</div></div>
+      <div class="td-row"><div><div class="td-kicker">${fmtShort(r.weekStart)} – ${fmtShort(r.end)}${current ? ' · цей тиждень' : ''}</div></div>
         <div class="td-adh ${r.adherence >= 75 ? 'good' : r.adherence >= 50 ? 'mid' : current ? '' : 'bad'}">${r.adherence}%</div></div>
-      <div class="td-week-strip sm">${r.sessions.map(s => `<div class="td-sess s-${s.status}"><div class="td-sess-dot">${s.status === 'done' ? '✓' : s.status === 'missed' ? '✗' : '·'}</div><div class="td-sess-day">${WD[s.date.getDay()]}</div></div>`).join('')}</div>
+      <div class="td-week-strip sm">${r.letters.map(x => `<div class="td-sess ${x.done ? 's-done' : (current ? '' : 's-missed')}"><div class="td-sess-dot">${x.done ? '✓' : LETTER_UA[x.letter]}</div><div class="td-sess-day">День ${LETTER_UA[x.letter]}</div></div>`).join('')}</div>
       ${reportTilesHtml(r)}
       <div class="td-sub">${r.avgDur ? `Середня тривалість ${r.avgDur} хв. ` : ''}${tonDelta !== null ? `Тоннаж ${tonDelta >= 0 ? '+' : ''}${tonDelta}% до минулого тижня.` : ''}</div>
     </div>`;
@@ -6383,16 +6328,13 @@ function renderSettings() {
       </div>
       <button class="td-btn" onclick="saveSettingsProfile()">Зберегти профіль</button>
     </div>
-    ${programSetupHtml(getProgram() || null)}
     <div class="td-card"><div class="td-kicker">Як підбираються ваги</div>
-      <div class="td-sub">Береться ваш останній результат у вправі. Якщо всі підходи виконані на цільову кількість повторень — наступного разу +2,5 кг (гантелі +2, махи +1, жим ногами +5). Не вийшло — та сама вага. Двічі поспіль не вийшло або перерва понад 3 тижні — мінус 10%. Для нової вправи береться вага з плану на поточний тиждень.</div>
+      <div class="td-sub">Береться ваш останній результат у вправі. Якщо всі підходи виконані на цільову кількість повторень — наступного разу +2,5 кг (гантелі +2, махи +1, жим ногами +5). Не вийшло — та сама вага. Двічі поспіль не вийшло або перерва понад 3 тижні — мінус 10%. Для нової вправи береться вага з плану на вибраний тиждень.</div>
     </div>
     <div class="td-card"><div class="td-kicker">Акаунт</div>
       <div class="td-sub">${esc(currentUser?.email || '')}</div>
       <button class="td-btn ghost" onclick="authLogout()">Вийти</button>
     </div>`;
-  updateDayCount();
-  document.getElementById('ps-start').onchange = updateDayCount;
 }
 async function saveSettingsProfile() {
   const upd = {
