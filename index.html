@@ -1349,6 +1349,8 @@
     display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; cursor: pointer; font-family: 'Inter', sans-serif;
     background: var(--accent); color: #0a0a0a; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
   #active-bar.hidden { display: none; }
+  body.has-active-bar .content { padding-bottom: 96px; }
+  body.has-active-bar .save-toast { bottom: 100px; }
   .ab-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0261b; animation: abPulse 1.2s infinite; flex-shrink: 0; }
   @keyframes abPulse { 50% { opacity: .3; } }
   #active-bar-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -5231,6 +5233,7 @@ function updateActiveBar() {
   const bar = document.getElementById('active-bar');
   const d = currentUser ? readDraft() : null;
   const overlayOpen = document.getElementById('workout-overlay').classList.contains('visible');
+  document.body.classList.toggle('has-active-bar', !!d && !overlayOpen);
   if (!d || overlayOpen) { bar.classList.add('hidden'); clearInterval(activeBarInt); activeBarInt = null; return; }
   const name = WORKOUT_DATA[d.phase][d.dayId].name;
   bar.classList.remove('hidden');
