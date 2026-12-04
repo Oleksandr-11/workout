@@ -1319,6 +1319,32 @@
   .td-ask { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(71,200,255,0.08); border: 1px solid rgba(71,200,255,0.3);
     font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.45; }
   .td-ask b { color: var(--text); }
+  .wo-add-ex { width: 100%; height: 50px; margin: 6px 0 120px; border-radius: 16px; border: 1.5px dashed rgba(232,255,71,0.45);
+    background: rgba(232,255,71,0.05); color: var(--accent); font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .wo-rm-ex { margin-top: 8px; background: none; border: none; color: #ff7b7b; font-size: 12px; cursor: pointer; padding: 4px 0; }
+  #rest-bar { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 9999; max-width: 520px; margin: 0 auto;
+    background: #1b1d10; border: 1px solid rgba(232,255,71,0.5); border-radius: 16px; overflow: hidden; font-family: 'Inter', sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #rest-bar.hidden { display: none; }
+  #rest-bar.go { border-color: var(--green); background: #0f2216; }
+  #rest-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(232,255,71,0.12); transition: width .25s linear; }
+  #rest-bar.go #rest-fill { background: rgba(68,255,136,0.15); }
+  .rest-row { position: relative; display: flex; align-items: center; gap: 6px; padding: 10px 12px; }
+  #rest-time { flex: 1; font-weight: 700; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .rest-row button { height: 34px; min-width: 44px; border-radius: 10px; border: none; background: rgba(255,255,255,0.1); color: var(--text); font-weight: 600; cursor: pointer; }
+  #summary, #addex { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.65); display: flex; align-items: flex-end; justify-content: center; }
+  #summary.hidden, #addex.hidden { display: none; }
+  .sum-box { max-height: 92vh; overflow-y: auto; }
+  .sum-title { font-size: 22px; font-weight: 800; color: var(--text); }
+  .sum-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+  .sum-cmp { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 12px; line-height: 1.45; }
+  .sum-cmp b.up { color: var(--green); } .sum-cmp b.down { color: #ffb347; }
+  .sum-prs { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.3);
+    color: var(--text); font-size: 13px; line-height: 1.6; }
+  .sum-feel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sum-feel-btn { border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75); border-radius: 12px;
+    padding: 8px 2px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Inter', sans-serif; }
+  .sum-feel-btn span { font-size: 24px; }
+  .sum-feel-btn.on { background: rgba(232,255,71,0.15); border-color: var(--accent); color: var(--text); }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -4889,7 +4915,7 @@ function findExByName(name) {
   }
   return null;
 }
-function timedUnitByName(name) { const f = findExByName(name); return f ? timedUnit(f.ex) : 'сек'; }
+function timedUnitByName(name) { const f = findExByName(name); return f ? timedUnit(f.ex) : 'хв'; } // unknown = cardio added by the user
 function targetReps(key, phase) {
   for (const d of ['A', 'B', 'C', 'D']) {
     const ex = WORKOUT_DATA[phase]?.[d]?.exercises.find(e => exKey(e.n) === key);
@@ -4965,7 +4991,8 @@ function saveDraft() {
     const cardioCheck = document.getElementById('wo-cardio-check');
     localStorage.setItem(DRAFT_KEY, JSON.stringify({
       uid: currentUser.id, phase: wo_curPhase, dayId: wo_curDayId,
-      done: wo_setDone, kg: wo_setKg, reps: wo_setReps,
+      done: wo_setDone, kg: wo_setKg, reps: wo_setReps, wip: wo_curWIP,
+      custom: wo_curData.exercises.filter(e => e.custom),
       running: wo_running, t0: wo_t0, elapsed: wo_running ? Math.floor((Date.now() - wo_t0) / 1000) : wo_elapsed,
       date: document.getElementById('wo-date').value, feeling: document.getElementById('wo-feeling').value,
       cardio: cardioCheck ? { done: cardioCheck.classList.contains('done'),
@@ -5069,12 +5096,16 @@ window.openWorkout = function(phase, dayId, opts = {}) {
   wo_curWIP = opts.weekInPhase || 1;
   document.getElementById('wo-ex-list').innerHTML = '';
   _origOpenWorkout(phase, dayId);
+  wo_curData = JSON.parse(JSON.stringify(WORKOUT_DATA[phase][dayId])); // own copy: exercises can be added
+  stopRest();
   if (opts.date) document.getElementById('wo-date').value = opts.date;
   const draft = opts.restore || ((existing && existing.phase === phase && existing.dayId === dayId) ? existing : null);
+  if (draft && Array.isArray(draft.custom)) draft.custom.forEach(ex => wo_curData.exercises.push(ex));
+  if (draft && draft.wip) wo_curWIP = draft.wip;
   applyRecommendations(myHistory || []);
   if (draft) applyDraft(draft);
   wo_renderExercises();
-  if (!myHistory) loadHistory().then(h => { if (wo_curData === WORKOUT_DATA[phase][dayId]) { applyRecommendations(h); wo_renderExercises(); } });
+  if (!myHistory) loadHistory().then(h => { if (wo_curPhase === phase && wo_curDayId === dayId) { applyRecommendations(h); wo_renderExercises(); } });
 };
 
 let wo_curWIP = 1;
@@ -5118,7 +5149,9 @@ window.wo_renderExercises = function() {
   const c = document.getElementById('wo-cardio-check');
   const keep = wo_pendingCardio || (c ? { done: c.classList.contains('done'), type: document.getElementById('wo-cardio-type')?.value,
     time: document.getElementById('wo-cardio-time')?.value, open: document.getElementById('wo-cardio-body')?.style.display } : null);
+  const openBodies = wo_curData ? wo_curData.exercises.map((_, i) => { const b = document.getElementById('wo-sets' + i); return b ? b.style.display === 'block' : null; }) : [];
   _origRender();
+  openBodies.forEach((o, i) => { const b = document.getElementById('wo-sets' + i); if (b && o === true) b.style.display = 'block'; });
   wo_pendingCardio = null;
   if (keep && document.getElementById('wo-cardio-check')) {
     if (keep.type) document.getElementById('wo-cardio-type').value = keep.type;
@@ -5127,6 +5160,12 @@ window.wo_renderExercises = function() {
     if (keep.done) { wo_toggleCardioCheck(); }
   }
   ['wo-cardio-type', 'wo-cardio-time'].forEach(id => { const el = document.getElementById(id); if (el) el.onchange = saveDraft; });
+  wo_curData.exercises.forEach((ex, ei) => {
+    if (!ex.custom) return;
+    const body = document.getElementById('wo-sets' + ei);
+    if (body) body.insertAdjacentHTML('beforeend', `<button class="wo-rm-ex" onclick="removeCustomExercise(${ei})">✕ Прибрати вправу</button>`);
+  });
+  document.getElementById('wo-ex-list').insertAdjacentHTML('beforeend', '<button class="wo-add-ex" onclick="openAddExercise()">＋ Додати вправу</button>');
 };
 
 function resumeDraft() {
@@ -5137,6 +5176,7 @@ function resumeDraft() {
 }
 
 function hideOverlay() {
+  stopRest();
   document.getElementById('workout-overlay').classList.remove('visible');
   window.scrollTo({ top: wo_returnScrollY });
 }
@@ -5154,24 +5194,6 @@ window.backFromWorkout = function() {
   if (document.getElementById('today').classList.contains('active')) renderToday();
 };
 
-window.finishWorkout = function() {
-  const done = doneSetsCount();
-  const total = wo_curData.exercises.reduce((a, e) => a + e.sets, 0);
-  if (done === 0 && !cardioDone()) { showToast('Відмітьте хоча б один підхід ✓'); return; }
-  openSheet('Завершити тренування?', `Виконано ${done} з ${total} підходів${wo_curData.cardio ? (cardioDone() ? ' + кардіо ✓' : ', кардіо не відмічене') : ''}.`, [
-    { label: '✓ Зберегти', cls: 'primary', fn: async () => {
-      const btn = document.getElementById('wo-finish-btn'); btn.disabled = true;
-      const ok = await saveWorkoutToSupabase();
-      btn.disabled = false;
-      if (!ok) return;
-      clearInterval(wo_timerInt); wo_running = false; clearDraft(); wo_userTouched = {};
-      hideOverlay();
-      await loadHistory(true);
-      showMainSection('today');
-    } },
-    { label: 'Ще не закінчив', fn: () => {} }
-  ]);
-};
 window.closeWorkout = window.backFromWorkout;
 
 function wo_prevLabel(ei) {
@@ -5188,6 +5210,220 @@ function wo_prevLabel(ei) {
     html += `<span class="wo-rec wo-rec-${p.rec.dir}">${icon} Рекомендовано ${fmtKg(p.rec.kg)} кг — ${p.rec.why}</span>`;
   }
   return html;
+}
+
+// ── CURRENT WORKOUT AS ROWS (same shape as saved sets) ────
+function currentSetRows() {
+  const rows = [];
+  wo_curData.exercises.forEach((ex, ei) => {
+    const kind = exKind(ex);
+    for (let si = 0; si < ex.sets; si++) {
+      const k = `${ei}-${si}`;
+      let reps = kind === 'reps' ? (wo_setReps[k] ?? ex.reps) : kind === 'max' ? (wo_setReps[k] ?? 0) : (wo_setReps[k] ?? (parseInt(timedDefault(ex)) || 0));
+      rows.push({ ex, ei, exercise_name: ex.n, set_number: si + 1, weight_kg: ex.kg > 0 ? (wo_setKg[k] ?? ex.kg) : 0,
+        reps, is_time_based: kind === 'time', completed: !!wo_setDone[k] });
+    }
+  });
+  return rows;
+}
+
+// ── REST TIMER ────────────────────────────────────────────
+const REST_LONG = new Set(['squat', 'leg_press', 'incline_bench', 'rdl', 'lat_pulldown', 'row_cable', 'db_bench', 'db_row', 'lunge', 'db_press']);
+let rest = { end: 0, int: null, total: 0 };
+let audioCtx = null;
+function restSecondsFor(ex) {
+  if (exKind(ex) === 'time') return ex.sets > 1 ? 45 : 0;
+  if (ex.custom) return 75;
+  return REST_LONG.has(exKey(ex.n)) ? 90 : 60;
+}
+function unlockAudio() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+}
+function beep() {
+  try {
+    if (!audioCtx) return;
+    [0, 0.35, 0.7].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.25);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.26);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function startRest(ex) {
+  const secs = restSecondsFor(ex);
+  if (!secs) return;
+  unlockAudio();
+  rest.total = secs; rest.end = Date.now() + secs * 1000;
+  clearInterval(rest.int); rest.int = setInterval(tickRest, 250); tickRest();
+}
+function adjustRest(d) { rest.end = Math.max(Date.now() + 1000, rest.end + d * 1000); rest.total += d; tickRest(); }
+function stopRest() { clearInterval(rest.int); rest.int = null; const b = document.getElementById('rest-bar'); if (b) b.className = 'hidden'; }
+function tickRest() {
+  const bar = document.getElementById('rest-bar');
+  const left = Math.ceil((rest.end - Date.now()) / 1000);
+  if (left <= 0) {
+    clearInterval(rest.int); rest.int = null; beep();
+    bar.className = 'go';
+    document.getElementById('rest-time').textContent = 'Час працювати 💪';
+    document.getElementById('rest-fill').style.width = '100%';
+    setTimeout(() => { if (!rest.int) bar.className = 'hidden'; }, 4000);
+    return;
+  }
+  bar.className = '';
+  document.getElementById('rest-time').textContent = `Відпочинок ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  document.getElementById('rest-fill').style.width = Math.max(0, 100 - left / Math.max(1, rest.total) * 100) + '%';
+}
+const _origToggleSet = wo_toggleSet;
+window.wo_toggleSet = function(ei, si) {
+  const k = `${ei}-${si}`, was = !!wo_setDone[k];
+  _origToggleSet(ei, si);
+  if (!was && wo_setDone[k]) {
+    if (!wo_running && !wo_elapsed) toggleTimer(); // workout clock starts with the first set
+    startRest(wo_curData.exercises[ei]);
+  }
+};
+
+// ── ADD EXERCISE DURING A WORKOUT ─────────────────────────
+let addexType = 'strength';
+function openAddExercise() {
+  addexType = 'strength';
+  document.getElementById('addex-name').value = '';
+  document.getElementById('addex-sets').value = 3;
+  document.getElementById('addex-reps').value = 12;
+  document.getElementById('addex-kg').value = '';
+  document.getElementById('addex-min').value = 20;
+  setAddexType('strength');
+  document.getElementById('addex').classList.remove('hidden');
+}
+function setAddexType(t) {
+  addexType = t;
+  document.querySelectorAll('#addex .td-seg-btn').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.getElementById('addex-strength').style.display = t === 'strength' ? '' : 'none';
+  document.getElementById('addex-cardio').style.display = t === 'cardio' ? '' : 'none';
+  document.getElementById('addex-name').placeholder = t === 'strength' ? 'Напр. Тяга штанги в нахилі' : 'Необовʼязково';
+}
+function closeAddExercise() { document.getElementById('addex').classList.add('hidden'); }
+function submitAddExercise() {
+  let name = document.getElementById('addex-name').value.trim();
+  let ex;
+  if (addexType === 'strength') {
+    if (!name) { showToast('Введіть назву вправи'); return; }
+    const sets = Math.min(10, Math.max(1, parseInt(document.getElementById('addex-sets').value) || 3));
+    const reps = Math.min(100, Math.max(1, parseInt(document.getElementById('addex-reps').value) || 10));
+    const kg = Math.max(0, parseFloat(String(document.getElementById('addex-kg').value).replace(',', '.')) || 0);
+    ex = { n: name, t: 'Додано вами', sets, reps, kg, note: `${sets}×${reps}${kg ? ' · ' + fmtKg(kg) + ' кг' : ''}`, custom: true };
+  } else {
+    const typeSel = document.getElementById('addex-ctype');
+    const min = Math.min(180, Math.max(1, parseInt(document.getElementById('addex-min').value) || 20));
+    name = name || typeSel.options[typeSel.selectedIndex].text;
+    ex = { n: name, t: 'Кардіо · додано вами', sets: 1, reps: -1, kg: 0, note: `${min} хв`, custom: true, cardio: true };
+  }
+  if (wo_curData.exercises.some(e => e.n === ex.n)) ex.n += ' (2)';
+  wo_curData.exercises.push(ex);
+  const ei = wo_curData.exercises.length - 1;
+  const rec = recommend(ex, wo_curPhase, wo_curWIP, myHistory || []);
+  const sessions = exerciseSessions(exKey(ex.n), myHistory || []);
+  wo_prev[ei] = { last: sessions[0] || null, rec: rec && rec.dir !== 'plan' ? rec : null };
+  if (rec && rec.dir !== 'plan') for (let si = 0; si < ex.sets; si++) wo_setKg[`${ei}-${si}`] = rec.kg;
+  closeAddExercise();
+  saveDraft();
+  wo_renderExercises();
+  const body = document.getElementById('wo-sets' + ei);
+  if (body) { body.style.display = 'block'; document.getElementById('wo-exc' + ei).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  showToast('✓ Вправу додано');
+}
+function removeCustomExercise(ei) {
+  const ex = wo_curData.exercises[ei];
+  if (!ex || !ex.custom) return;
+  openSheet('Прибрати вправу?', `«${ex.n}» буде прибрано з цього тренування.`, [
+    { label: 'Прибрати', cls: 'danger', fn: () => {
+      wo_curData.exercises.splice(ei, 1);
+      const shift = obj => { const out = {}; Object.entries(obj).forEach(([k, v]) => { const [e, s] = k.split('-').map(Number); if (e < ei) out[k] = v; else if (e > ei) out[`${e - 1}-${s}`] = v; }); return out; };
+      wo_setDone = shift(wo_setDone); wo_setKg = shift(wo_setKg); wo_setReps = shift(wo_setReps); wo_userTouched = shift(wo_userTouched);
+      const p = {}; Object.entries(wo_prev).forEach(([k, v]) => { k = +k; if (k < ei) p[k] = v; else if (k > ei) p[k - 1] = v; }); wo_prev = p;
+      saveDraft(); wo_renderExercises();
+    } },
+    { label: 'Скасувати', fn: () => {} }
+  ]);
+}
+
+// ── WORKOUT SUMMARY ───────────────────────────────────────
+const FEELINGS = [['great', '💪', 'Відмінно'], ['good', '😊', 'Добре'], ['ok', '😐', 'Нормально'], ['hard', '😓', 'Важко']];
+function computeSummary() {
+  const rows = currentSetRows();
+  const done = rows.filter(r => r.completed);
+  const tonnage = done.filter(r => !r.is_time_based).reduce((a, r) => a + r.weight_kg * r.reps, 0);
+  let cardio = done.filter(r => r.is_time_based && timedUnit(r.ex) === 'хв').reduce((a, r) => a + r.reps, 0);
+  if (wo_curData.cardio && cardioDone()) cardio += parseInt(document.getElementById('wo-cardio-time')?.value || '0') || 0;
+  const elapsed = wo_running ? Math.floor((Date.now() - wo_t0) / 1000) : wo_elapsed;
+  const hist = myHistory || [];
+  const last = hist.find(w => w.day_id === wo_curDayId);
+  const prs = [];
+  const byEx = {};
+  done.filter(r => r.weight_kg > 0 && !r.is_time_based).forEach(r => { (byEx[r.exercise_name] = byEx[r.exercise_name] || []).push(r); });
+  Object.entries(byEx).forEach(([name, sets]) => {
+    const key = exKey(name);
+    const past = [];
+    hist.forEach(w => (w.workout_sets || []).forEach(x => { if (x.completed && x.weight_kg > 0 && !x.is_time_based && exKey(x.exercise_name) === key) past.push(x); }));
+    if (!past.length) return;
+    const curMax = Math.max(...sets.map(x => x.weight_kg)), pastMax = Math.max(...past.map(x => +x.weight_kg));
+    const e1 = x => (+x.weight_kg) * (1 + (x.reps || 0) / 30);
+    const curBest = sets.reduce((a, x) => e1(x) > e1(a) ? x : a), pastE1 = Math.max(...past.map(e1));
+    if (curMax > pastMax) prs.push(`${name}: ${fmtKg(curMax)} кг — рекорд ваги (було ${fmtKg(pastMax)})`);
+    else if (e1(curBest) > pastE1 + 0.01) prs.push(`${name}: ${fmtKg(curBest.weight_kg)} кг × ${curBest.reps} — рекорд повторень`);
+  });
+  return { done: done.length, total: rows.length, tonnage, cardio, elapsed, last, prs, timerUsed: wo_running || wo_elapsed > 0 };
+}
+window.finishWorkout = function() {
+  if (doneSetsCount() === 0 && !cardioDone()) { showToast('Відмітьте хоча б один підхід ✓'); return; }
+  stopRest();
+  const s = computeSummary();
+  const m = Math.round(s.elapsed / 60);
+  let cmp = '';
+  if (s.last) {
+    const lt = workoutTonnage(s.last), ld = s.last.duration_seconds || 0;
+    const parts = [];
+    if (lt > 0 && s.tonnage > 0) { const d = Math.round((s.tonnage - lt) / lt * 100); parts.push(`тоннаж <b class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : ''}${d}%</b>`); }
+    if (ld > 60 && s.elapsed > 60) { const d = Math.round((s.elapsed - ld) / 60); parts.push(`час ${d >= 0 ? '+' : ''}${d} хв`); }
+    if (parts.length) cmp = `<div class="sum-cmp">Порівняно з минулим разом (${fmtShort(parseISO(s.last.date))}): ${parts.join(' · ')}</div>`;
+  }
+  const feel = document.getElementById('wo-feeling').value;
+  document.getElementById('summary-body').innerHTML = `
+    <div class="sum-title">${s.prs.length ? '🏆 Чудове тренування!' : 'Тренування завершено'}</div>
+    <div class="sum-sub">${wo_curData.name}</div>
+    <div class="td-tiles" style="margin-top:14px">
+      <div class="td-tile"><div class="td-tv">${!s.timerUsed ? '—' : s.elapsed < 60 ? '&lt;1' : m}<small>${s.timerUsed ? ' хв' : ''}</small></div><div class="td-tl">тривалість</div></div>
+      <div class="td-tile"><div class="td-tv">${s.done}<small>/${s.total}</small></div><div class="td-tl">підходів</div></div>
+      <div class="td-tile"><div class="td-tv">${fmtTon(s.tonnage)}</div><div class="td-tl">тоннаж</div></div>
+      <div class="td-tile"><div class="td-tv">${s.cardio}<small> хв</small></div><div class="td-tl">кардіо</div></div>
+    </div>
+    ${cmp}
+    ${s.prs.length ? `<div class="sum-prs">${s.prs.map(p => `<div>🏆 ${esc(p)}</div>`).join('')}</div>` : ''}
+    ${!s.timerUsed ? '<div class="sum-cmp">Таймер не запускали — тривалість не запишеться.</div>' : ''}
+    <div class="td-label" style="margin-top:18px">Як самопочуття?</div>
+    <div class="sum-feel">${FEELINGS.map(([v, e, l]) => `<button class="sum-feel-btn ${v === feel ? 'on' : ''}" data-v="${v}" onclick="pickFeeling('${v}')"><span>${e}</span>${l}</button>`).join('')}</div>
+    <button class="td-btn" id="sum-save" onclick="saveFromSummary()">✓ Зберегти тренування</button>
+    <button class="td-btn ghost" onclick="closeSummary()">Ще не закінчив</button>`;
+  document.getElementById('summary').classList.remove('hidden');
+};
+function pickFeeling(v) {
+  document.getElementById('wo-feeling').value = v;
+  document.querySelectorAll('.sum-feel-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  saveDraft();
+}
+function closeSummary() { document.getElementById('summary').classList.add('hidden'); }
+async function saveFromSummary() {
+  const btn = document.getElementById('sum-save'); btn.disabled = true; btn.textContent = 'Зберігаємо...';
+  const ok = await saveWorkoutToSupabase();
+  btn.disabled = false; btn.textContent = '✓ Зберегти тренування';
+  if (!ok) return;
+  closeSummary();
+  clearInterval(wo_timerInt); wo_running = false; clearDraft(); wo_userTouched = {};
+  hideOverlay();
+  await loadHistory(true);
+  showMainSection('today');
 }
 
 // ── DELETE WORKOUT ────────────────────────────────────────
@@ -6492,6 +6728,46 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
   <div class="db-actions">
     <button class="db-retry" onclick="checkBackend(true)">Перевірити ще раз</button>
     <button class="db-close" onclick="document.getElementById('db-banner').classList.add('hidden')">Закрити</button>
+  </div>
+</div>
+
+<!-- REST TIMER -->
+<div id="rest-bar" class="hidden">
+  <div id="rest-fill"></div>
+  <div class="rest-row"><span id="rest-time">Відпочинок</span>
+    <button onclick="adjustRest(-15)">−15</button><button onclick="adjustRest(15)">+15</button><button onclick="stopRest()">✕</button></div>
+</div>
+
+<!-- WORKOUT SUMMARY -->
+<div id="summary" class="hidden"><div class="sheet-box sum-box" id="summary-body"></div></div>
+
+<!-- ADD EXERCISE -->
+<div id="addex" class="hidden" onclick="if(event.target.id==='addex')closeAddExercise()">
+  <div class="sheet-box">
+    <div class="sheet-title">Додати вправу</div>
+    <div class="td-seg" style="grid-template-columns:1fr 1fr;margin-top:12px">
+      <button class="td-seg-btn on" data-t="strength" onclick="setAddexType('strength')"><b>🏋️ Силова</b><span>підходи × повторення</span></button>
+      <button class="td-seg-btn" data-t="cardio" onclick="setAddexType('cardio')"><b>🏃 Кардіо</b><span>вид і тривалість</span></button>
+    </div>
+    <label class="td-label">Назва</label>
+    <input class="td-input" id="addex-name" placeholder="Напр. Тяга штанги в нахилі">
+    <div id="addex-strength">
+      <div class="td-2col" style="grid-template-columns:1fr 1fr 1fr">
+        <div><label class="td-label">Підходи</label><input class="td-input" id="addex-sets" type="number" inputmode="numeric" value="3"></div>
+        <div><label class="td-label">Повторення</label><input class="td-input" id="addex-reps" type="number" inputmode="numeric" value="12"></div>
+        <div><label class="td-label">Вага, кг</label><input class="td-input" id="addex-kg" type="number" inputmode="decimal" step="0.5" placeholder="0"></div>
+      </div>
+      <div class="td-sub">Без ваги (віджимання, прес) — залиште вагу порожньою.</div>
+    </div>
+    <div id="addex-cardio" style="display:none">
+      <div class="td-2col">
+        <div><label class="td-label">Вид</label><select class="td-input" id="addex-ctype">
+          <option>Велотренажер</option><option>Орбітрек</option><option>Бігова доріжка</option><option>Гребний тренажер</option><option>Степер</option><option>Скакалка</option><option>Інше кардіо</option></select></div>
+        <div><label class="td-label">Хвилин</label><input class="td-input" id="addex-min" type="number" inputmode="numeric" value="20"></div>
+      </div>
+    </div>
+    <button class="td-btn" onclick="submitAddExercise()">Додати</button>
+    <button class="td-btn ghost" onclick="closeAddExercise()">Скасувати</button>
   </div>
 </div>
 
