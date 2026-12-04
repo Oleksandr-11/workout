@@ -1503,6 +1503,27 @@
   .pk-n { display: flex; flex-direction: column; min-width: 0; font-family: 'Inter', sans-serif; }
   .pk-n b { font-size: 13px; color: var(--text); font-weight: 600; } .pk-n span { font-size: 11px; color: rgba(255,255,255,0.5); }
   .pk-actions { position: sticky; bottom: -22px; background: #141418; padding: 8px 0 4px; }
+  .px-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .px-title { font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .px-list { display: flex; flex-direction: column; gap: 8px; }
+  .px-tile { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: var(--radius-btn);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); font-family: 'Inter', sans-serif; }
+  .px-num { width: 28px; height: 28px; border-radius: 9px; background: rgba(232,255,71,0.12); color: var(--accent); font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .px-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .px-main b { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.25; }
+  .px-main span { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .px-kg { flex-shrink: 0; padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; background: rgba(255,255,255,0.08); color: var(--text); }
+  .px-kg.px-up { background: rgba(68,255,136,0.12); color: var(--green); }
+  .px-kg.px-down { background: rgba(255,179,71,0.12); color: #ffb347; }
+  .px-kg.px-none { background: none; color: rgba(255,255,255,0.35); font-weight: 500; font-size: 12px; padding: 6px 0; }
+  .px-cardio { border-color: rgba(68,255,136,0.25); background: rgba(68,255,136,0.05); }
+  .px-kg.px-cardio-v { background: rgba(68,255,136,0.12); color: var(--green); }
+  .px-ss { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; border: 1px solid rgba(180,107,255,0.45);
+    background: linear-gradient(135deg, rgba(180,107,255,0.08), rgba(255,107,53,0.04)); }
+  .px-ss-h { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; font-family: 'Inter', sans-serif; }
+  .px-ss-h b { color: #e2c8ff; font-size: 13px; } .px-ss-h span { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .px-ss .px-num { background: rgba(180,107,255,0.15); color: #d6b3ff; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -6697,13 +6718,27 @@ function pickerHtml() {
   const doneSet = new Set(doneThisWeek().filter(w => w.phase === phase).map(w => w.day_id));
   const data = WORKOUT_DATA[phase][sel.letter];
   let hasHist = false;
-  const rows = data.exercises.map(ex => {
+  let num = 0;
+  const tile = ex => {
     const rec = recommend(ex, phase, wip, myHistory || []);
     if (rec && rec.dir !== 'plan') hasHist = true;
-    const vol = exKind(ex) === 'reps' ? `${ex.sets}×${ex.reps}` : ex.note;
-    const kg = rec ? `<span class="td-kg td-${rec.dir}">${rec.dir === 'up' ? '↑ ' : rec.dir === 'down' ? '↓ ' : ''}${fmtKg(rec.kg)} кг</span>` : '';
-    return `<div class="td-ex"><div class="td-ex-n">${esc(ex.n)}</div><div class="td-ex-v">${vol}${kg}</div></div>`;
-  }).join('');
+    const vol = exKind(ex) === 'reps' ? `${ex.sets} × ${ex.reps}` : ex.note;
+    const rs = restSecondsFor(ex);
+    const kg = rec ? `<span class="px-kg px-${rec.dir}">${rec.dir === 'up' ? '↑ ' : rec.dir === 'down' ? '↓ ' : ''}${fmtKg(rec.kg)} кг</span>` : '<span class="px-kg px-none">без ваги</span>';
+    return `<div class="px-tile"><span class="px-num">${++num}</span><div class="px-main"><b>${esc(ex.n.replace(/^⚡\s*/, ''))}</b><span>${vol}${rs ? ` · відпочинок ${rs} с` : ''}</span></div>${kg}</div>`;
+  };
+  let rows = '';
+  for (let i = 0; i < data.exercises.length; i++) {
+    const ex = data.exercises[i];
+    if (ex.ss && ex.ssIdx === 0) {
+      const grp = data.exercises.filter(e => e.ss === ex.ss);
+      rows += `<div class="px-ss"><div class="px-ss-h">${dtIcon('ss', 24)}<b>${esc(ex.ssName || 'Суперсет')}</b><span>${grp.length} вправи підряд · ${ex.sets} раунди</span></div>${grp.map(tile).join('')}</div>`;
+      i += grp.length - 1;
+    } else rows += tile(ex);
+  }
+  const cardioMin = data.cardio ? (data.cardio.match(/(\d+)\s*хв/) || [])[1] : null;
+  const cardioTile = data.cardio ? `<div class="px-tile px-cardio">${dtIcon('cardio', 30)}<div class="px-main"><b>Кардіо після тренування</b><span>${esc(data.cardio.replace(/^\S+\s/, ''))}</span></div>${cardioMin ? `<span class="px-kg px-cardio-v">${cardioMin} хв</span>` : ''}</div>` : '';
+  const title = data.name.split('—')[1]?.trim() || data.name;
   const draft = readDraft();
   const isDraft = !!draft;
 
@@ -6725,12 +6760,12 @@ function pickerHtml() {
       <button class="td-pick-btn ${l === sel.letter ? 'on' : ''}" onclick="pickLetter('${l}')">
         <span class="td-pick-top">${dayIcon(phase, l, 34)}${doneSet.has(l) ? '<span class="td-pick-done">✓</span>' : ''}</span><span class="td-pick-t">${esc(title)}</span><span class="td-pick-day">День ${LETTER_UA[l]}</span></button>`; }).join('')}</div>
     <div class="td-sub" style="margin-top:6px">✓ — уже зроблено цього тижня</div>
+  </div>
 
-    <div class="td-preview">
-      <div class="td-big" style="font-size:17px;margin-top:14px">${data.name}</div>
-      ${rows}
-      ${data.cardio ? `<div class="td-cardio">${esc(data.cardio)}</div>` : ''}
-    </div>
+  <div class="td-card px-card">
+    <div class="px-head">${dayIcon(phase, sel.letter, 46)}<div><div class="td-kicker" style="margin-bottom:2px">День ${LETTER_UA[sel.letter]} · ${esc(stageName(phase))} · тиждень ${isCustomStage(phase) ? sel.week : (phase - 1) * 4 + sel.week}</div><div class="px-title">${esc(title)}</div>
+      <div class="td-sub" style="margin:2px 0 0">${data.exercises.length} вправ${data.cardio ? ' + кардіо' : ''}</div></div></div>
+    <div class="px-list">${rows}${cardioTile}</div>
     ${isDraft ? `<div class="td-locked">⏱ Зараз триває <b>${WORKOUT_DATA[draft.phase][draft.dayId].name}</b>. Нове тренування можна почати після завершення поточного.</div>
       <button class="td-btn" onclick="resumeDraft()">↺ Повернутися до тренування</button>` : `<button class="td-btn" onclick="startPicked()">▶ Почати тренування</button>`}
     <div class="td-hint">${hasHist ? 'Ваги підібрані з ваших минулих результатів. ↑ — час додати вагу.' : 'Стартові ваги з плану. Легко — додавайте, важко — зменшуйте; техніка понад усе.'}</div>
