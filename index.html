@@ -4629,17 +4629,28 @@ let currentUser = null;
 let authMode = 'login'; // 'login' | 'register'
 
 async function initAuth() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session?.user) {
-    onLogin(session.user);
-  } else {
-    document.getElementById('auth-screen').classList.remove('hidden');
-  }
+  // Read the link info before supabase-js cleans the address bar
+  const linkInfo = new URLSearchParams((location.hash || '').replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+  const linkError = linkInfo.get('error_description') || linkInfo.get('error');
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { showResetBox(); return; }
-    if (event === 'SIGNED_IN' && session?.user && !recoveryMode) onLogin(session.user);
+    if (event === 'SIGNED_IN' && session?.user && !recoveryMode && !currentUser) onLogin(session.user);
     if (event === 'SIGNED_OUT') onLogout();
   });
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    if (!currentUser) onLogin(session.user);
+  } else {
+    document.getElementById('auth-screen').classList.remove('hidden');
+    if (linkError) {
+      const errEl = document.getElementById('auth-error');
+      errEl.style.color = '#ff4f4f';
+      errEl.textContent = /expired|invalid/i.test(linkError)
+        ? 'Посилання з листа вже недійсне (одноразове або прострочене). Натисніть «Забули пароль?», щоб отримати нове.'
+        : 'Помилка посилання: ' + linkError.replace(/\+/g, ' ');
+      history.replaceState(null, '', location.pathname);
+    }
+  }
 }
 
 // ── PASSWORD RECOVERY ─────────────────────────────────────
