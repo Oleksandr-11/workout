@@ -1301,7 +1301,7 @@
   @media (max-width: 520px) {
     .nav-main { padding: 0 10px 8px; gap: 5px; }
     .nav-main-btn { flex: 1 1 0; min-width: 0; padding: 10px 2px; font-size: 10.5px; gap: 3px; justify-content: center; letter-spacing: 0; }
-    .nav-main-btn:first-child { flex-grow: 0.9; }
+    .nav-main-btn:first-child { flex-grow: 1.2; }
     .nav-main-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
   }
   .td-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -1439,6 +1439,8 @@
   .se-letter-l { position: absolute; right: -6px; bottom: -6px; font-size: 10px; font-weight: 800; color: var(--text); background: #1d1d22;
     border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 1px 4px; line-height: 1.2; }
   .ss-head .dt-tile { flex-shrink: 0; }
+  .lbl-short { display: none; }
+  @media (max-width: 520px) { .lbl-full { display: none; } .lbl-short { display: inline; } }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -3083,8 +3085,8 @@
 
   <nav class="nav-main">
     <button class="nav-main-btn" id="main-btn-today" onclick="showMainSection('today')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-      Сьогодні
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M6 12h12M3 8h3M18 8h3M3 16h3M18 16h3"/></svg>
+      Тренування
     </button>
     <button class="nav-main-btn active" id="main-btn-progress" onclick="showMainSection('progress')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -3095,14 +3097,14 @@
       План
     </button>
     <button class="nav-main-btn" id="main-btn-train" onclick="showMainSection('train')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M6 12h12M3 8h3M18 8h3M3 16h3M18 16h3"/></svg>
-      Тренування
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>
+      <span class="lbl-full">Редактор тренувань</span><span class="lbl-short">Редактор</span>
     </button>
   </nav>
 
-  <!-- SUB NAV: Сьогодні -->
+  <!-- SUB NAV: Тренування (start, weeks, profile) -->
   <nav class="nav-sub hidden" id="sub-today">
-    <button class="nav-btn active" id="subbtn-today" onclick="showSection('today', this)">Сьогодні</button>
+    <button class="nav-btn active" id="subbtn-today" onclick="showSection('today', this)">Почати</button>
     <button class="nav-btn" id="subbtn-reports" onclick="showSection('reports', this)">Тижні</button>
     <button class="nav-btn" id="subbtn-settings" onclick="showSection('settings', this)">Профіль</button>
   </nav>
