@@ -1460,6 +1460,47 @@
   .pv-sess { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; font-family: 'Inter', sans-serif; }
   .pv-sess span:first-child { color: rgba(255,255,255,0.5); white-space: nowrap; }
   .pv-sess span:last-child { color: var(--text); text-align: right; }
+  #picker { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.65); display: flex; align-items: flex-end; justify-content: center; }
+  #picker.hidden { display: none; }
+  #myworkouts > .prog-block { display: none; }
+  .pk-group, .pk-head { text-align: left; justify-content: flex-start; }
+  .pk-head b { flex: 0 0 auto; }
+  .pf-seg { display: flex; gap: 4px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 4px; margin-bottom: 12px; }
+  .pf-seg button { flex: 1; height: 34px; border: none; border-radius: 10px; background: none; color: rgba(255,255,255,0.6); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pf-seg button.on { background: var(--accent); color: #0a0a0a; }
+  .pf-seg.sm { max-width: 260px; }
+  .pf-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+  .pf-chips::-webkit-scrollbar { display: none; }
+  .pf-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.8); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .pf-chip:first-child { padding: 0 14px; }
+  .pf-chip.on { border-color: var(--accent); color: var(--accent); background: rgba(232,255,71,0.08); }
+  .pf-caret { font-size: 9px; opacity: .6; }
+  .pf-sel { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pf-sel-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 999px; border: 1px solid; font-size: 12px; color: var(--text); font-family: 'Inter', sans-serif; }
+  .pf-sel-chip i { width: 8px; height: 8px; border-radius: 50%; }
+  .pf-sel-chip button { width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); cursor: pointer; font-size: 11px; }
+  .pf-sel-add { padding: 4px 12px; border-radius: 999px; border: 1px dashed rgba(232,255,71,0.5); background: none; color: var(--accent); font-size: 12px; cursor: pointer; }
+  .pf-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 11px; color: rgba(255,255,255,0.75); font-family: 'Inter', sans-serif; }
+  .pf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .pf-legend i { width: 10px; height: 3px; border-radius: 2px; }
+  .pf-hls { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+  .pf-hl { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+  .wo-hist-ex.pf-ex-on .wo-hist-ex-name { color: var(--accent); }
+  .wo-hist-header .dt-tile { margin-right: 2px; }
+  .pf-types { display: flex; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.7); }
+  .pf-types span { display: inline-flex; align-items: center; gap: 4px; }
+  .pf-sumex { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.8); font-family: 'Inter', sans-serif; }
+  .pf-sumex i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pf-sumex b { margin-left: auto; color: var(--text); }
+  .pk-group { margin-top: 16px; }
+  .pk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-family: 'Inter', sans-serif; }
+  .pk-head b { color: var(--text); font-size: 14px; } .pk-head span { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.45); }
+  .pk-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+  .pk-row input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+  .pk-n { display: flex; flex-direction: column; min-width: 0; font-family: 'Inter', sans-serif; }
+  .pk-n b { font-size: 13px; color: var(--text); font-weight: 600; } .pk-n span { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .pk-actions { position: sticky; bottom: -22px; background: #141418; padding: 8px 0 4px; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -4422,12 +4463,11 @@ function showSection(id, btn) {
     btn.classList.add('active');
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (id === 'myworkouts') loadWorkouts(true);
   if (id === 'progress') loadProgress();
   if (id === 'trainstats') loadTrainStats();
   if (id === 'today') renderToday();
   if (id === 'reports') { renderReports(); document.getElementById('reports-toggle').innerHTML = histToggleHtml('r'); }
-  if (id === 'myworkouts') document.getElementById('myworkouts-toggle').innerHTML = histToggleHtml('w');
+  if (id === 'myworkouts') renderHistory();
   if (id === 'settings') renderSettings();
   if (id === 'pov') renderOverview();
   if (id === 'pex') renderExercises();
@@ -5643,7 +5683,8 @@ function deleteWorkout(id, cardId) {
       const { data, error } = await sb.from('workouts').delete().eq('id', id).select('id');
       if (error || !data || !data.length) { showToast('⚠️ База не дозволила видалити'); console.warn(error); return; }
       document.getElementById(cardId)?.remove();
-      myHistory = null;
+      await loadHistory(true);
+      if (document.getElementById('myworkouts').classList.contains('active')) renderHistory();
       showToast('Тренування видалено');
     } },
     { label: 'Скасувати', fn: () => {} }
@@ -6596,7 +6637,7 @@ function renderToday() {
   document.getElementById('today-week').innerHTML = `<div class="td-card"><div class="td-kicker">Цей тиждень</div>
     <div class="td-week-strip sm">${r.letters.map(x => `<div class="td-sess ${x.done ? 's-done' : ''}"><div class="td-sess-dot ${x.done ? '' : 'dt-dot'}">${x.done ? '✓' : dayIcon(1, x.letter, 30)}</div><div class="td-sess-day">День ${LETTER_UA[x.letter]}</div></div>`).join('')}</div>
     ${reportTilesHtml(r)}
-    <button class="td-link" onclick="goProgress('reports')">Усі тижні →</button></div>`;
+    <button class="td-link" onclick="pf.view='sum';savePf();goProgress('myworkouts')">Усі тижні →</button></div>`;
 }
 
 // ── WEIGHT CARD ───────────────────────────────────────────
@@ -7402,13 +7443,14 @@ function renderOverview() {
   if (!currentUser) return;
   const hist = myHistory || [];
   const now = new Date();
-  const mStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const inMonth = hist.filter(w => parseISO(w.date) >= mStart);
+  const pFrom = periodFrom();
+  const mStart = pFrom || (hist.length ? parseISO(hist[hist.length - 1].date) : todayMid());
+  const inMonth = hist.filter(w => inPeriod(w.date));
   const ton = inMonth.reduce((a, w) => a + workoutTonnage(w), 0);
   const cardio = inMonth.reduce((a, w) => a + workoutCardioMin(w), 0);
   const wNow = weightAtOrBefore(now), wStart = weightAtOrBefore(addDays(mStart, -1)) || myMeas.find(m => m.weight_kg && parseISO(m.date) >= mStart);
   const wDelta = wNow && wStart ? +(wNow.kg - (wStart.kg ?? +wStart.weight_kg)).toFixed(1) : null;
-  const monthName = now.toLocaleDateString('uk', { month: 'long' });
+  const monthName = PERIOD_LABEL[pf.period];
 
   // weekly tonnage, last 8 weeks
   const cur = mondayOf(now), weeks = [];
@@ -7428,9 +7470,9 @@ function renderOverview() {
     grid += `<rect x="${col * 21}" y="${row * 12}" width="18" height="10" rx="3" fill="${fut ? 'transparent' : on ? '#e8ff47' : '#202024'}"/>`;
   }
 
-  // balance by type (last 30 days): sets for strength, minutes for cardio
-  const since = addDays(now, -30), bal = { pull: 0, legs: 0, push: 0, cardio: 0, star: 0 };
-  hist.filter(w => parseISO(w.date) >= since).forEach(w => {
+  // balance by type (selected period): sets for strength, minutes for cardio
+  const bal = { pull: 0, legs: 0, push: 0, cardio: 0, star: 0 };
+  hist.filter(w => inPeriod(w.date)).forEach(w => {
     const t = workoutType(w);
     if (t === 'cardio') bal.cardio += workoutCardioMin(w);
     else bal[t] += (w.workout_sets || []).filter(x => x.completed && !x.is_time_based).length;
@@ -7440,9 +7482,11 @@ function renderOverview() {
   const balRows = ['pull', 'legs', 'push', 'star'].filter(t => t !== 'star' || bal.star).map(t => `<div class="pv-mrow">${dtIcon(t, 28)}<span class="pv-ml">${DT_LABEL[t]}</span><div class="pv-bar"><i style="width:${Math.round(bal[t] / maxSets * 100)}%;background:${DT_COLOR[t]}"></i></div><b>${bal[t]}</b></div>`).join('')
     + `<div class="pv-mrow">${dtIcon('cardio', 28)}<span class="pv-ml">Кардіо</span><div class="pv-bar"><i style="width:${Math.min(100, Math.round(bal.cardio / 300 * 100))}%;background:${DT_COLOR.cardio}"></i></div><b>${bal.cardio}<small> хв</small></b></div>`;
   const low = ['pull', 'legs', 'push'].filter(t => bal[t] < maxSets * 0.5 && maxSets > 6);
-  const prs = recentPRs(5);
+  const prs = recentPRs(999).filter(p => inPeriod(p.date)).slice(0, 5);
+  const bks = periodBuckets();
+  const bucketTon = bks.map(b => hist.filter(w => inBucket(w.date, b)).reduce((a, w) => a + workoutTonnage(w), 0));
 
-  box.innerHTML = `
+  box.innerHTML = `${periodSegHtml()}
   <div class="td-card"><div class="td-kicker">${monthName[0].toUpperCase() + monthName.slice(1)}</div>
     <div class="td-tiles">
       <div class="td-tile"><div class="td-tv">${inMonth.length}</div><div class="td-tl">тренувань</div></div>
@@ -7451,20 +7495,20 @@ function renderOverview() {
       <div class="td-tile"><div class="td-tv ${wDelta < 0 ? 'good' : wDelta > 0 ? 'bad' : ''}">${wDelta === null ? '—' : (wDelta > 0 ? '+' : '') + fmtKg(wDelta)}</div><div class="td-tl">кг ваги</div></div>
     </div></div>
 
-  <div class="td-card"><div class="td-kicker">Тоннаж по тижнях</div>
-    <svg viewBox="0 0 262 96" width="100%" height="110" role="img" aria-label="Тоннаж за 8 тижнів">${bars}</svg>
+  <div class="td-card"><div class="td-kicker">Тоннаж ${pf.period === 'w' ? 'по днях' : (pf.period === 'm' || pf.period === 'q') ? 'по тижнях' : 'по місяцях'}</div>
+    ${barsSvg(bucketTon, bks.map(b => b.label), '#e8ff47', fmtTon)}
     <div class="td-sub">${prevT ? `${curT >= prevT ? '+' : ''}${Math.round((curT - prevT) / prevT * 100)}% до минулого тижня · ` : ''}${streak ? `серія ${streak} тиж. поспіль (3+ тренування)` : 'серія: 3+ тренування на тиждень'}</div></div>
 
   <div class="td-card"><div class="td-kicker">Активність · 12 тижнів</div>
     <svg viewBox="0 0 252 84" width="100%" height="92" role="img" aria-label="Дні тренувань">${grid}</svg>
     <div class="td-sub">Пн зверху · жовтий — день з тренуванням</div></div>
 
-  <div class="td-card"><div class="td-kicker">Баланс тренувань · 30 днів</div>${balRows}
+  <div class="td-card"><div class="td-kicker">Баланс тренувань · ${PERIOD_LABEL[pf.period]}</div>${balRows}
     <div class="td-sub">${low.length ? `Підтягніть: ${low.map(t => DT_LABEL[t].toLowerCase()).join(', ')} — помітно менше підходів, ніж інші.` : 'Підходи силових — кількість виконаних підходів.'}</div></div>
 
   <div class="td-card"><div class="td-kicker">Свіжі рекорди</div>
     ${prs.length ? prs.map(p => `<div class="pv-pr" onclick="openExerciseDetail('${esc(exKey(p.name)).replace(/'/g, "\\'")}')">${dtIcon(p.type, 28)}<div class="pv-pr-n"><b>${esc(p.name)}</b><span>${fmtShort(parseISO(p.date))} · було ${fmtKg(p.prev)} кг</span></div><b class="pv-pr-v">🏆 ${fmtKg(p.kg)} кг</b></div>`).join('')
-      : '<div class="td-sub">Рекорди зʼявляться, коли ви перевершите вагу в будь-якій вправі.</div>'}
+      : `<div class="td-sub">${(myHistory || []).length ? 'За цей період нових рекордів немає.' : 'Рекорди зʼявляться, коли ви перевершите вагу в будь-якій вправі.'}</div>`}
     <button class="td-link" onclick="goProgress('pex')">Усі вправи →</button></div>
 
   <div id="pov-ach"></div>`;
@@ -7480,15 +7524,15 @@ function renderExercises() {
   const box = document.getElementById('pex-body');
   exStatsCache = exerciseStats();
   if (!exStatsCache.length) { box.innerHTML = '<div class="empty-hist"><span class="big">🏋️</span>Тут зʼявляться ваші вправи з графіками прогресу після першого збереженого тренування.</div>'; return; }
-  const list = exStatsCache.filter(m => !exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase()));
-  box.innerHTML = `<input class="td-input" placeholder="Пошук вправи" value="${esc(exFilter)}" oninput="exFilter=this.value;renderExerciseList()" style="margin-bottom:12px">
+  const list = exStatsCache.filter(m => (!exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase())) && m.sessions.some(x => inPeriod(x.date)));
+  box.innerHTML = `${periodSegHtml()}<input class="td-input" placeholder="Пошук вправи" value="${esc(exFilter)}" oninput="exFilter=this.value;renderExerciseList()" style="margin-bottom:12px">
     <div class="td-card" style="padding:4px 14px" id="pex-list">${exListHtml(list)}</div>`;
 }
-function renderExerciseList() { const list = exStatsCache.filter(m => !exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase())); document.getElementById('pex-list').innerHTML = exListHtml(list); }
+function renderExerciseList() { const list = exStatsCache.filter(m => (!exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase())) && m.sessions.some(x => inPeriod(x.date))); document.getElementById('pex-list').innerHTML = exListHtml(list); }
 function exListHtml(list) {
-  if (!list.length) return '<div class="td-sub" style="padding:12px 0">Нічого не знайдено.</div>';
+  if (!list.length) return `<div class="td-sub" style="padding:12px 0">${exFilter ? 'Нічого не знайдено.' : 'За цей період вправ немає — оберіть довший період.'}</div>`;
   return list.map(m => {
-    const vals = m.sessions.map(s => m.weighted ? s.maxKg : s.maxReps).filter(v => v > 0);
+    const vals = m.sessions.filter(s => inPeriod(s.date)).map(s => m.weighted ? s.maxKg : s.maxReps).filter(v => v > 0);
     const rec = m.weighted ? `рекорд ${fmtKg(m.record)} кг` : m.timed ? `найкраще ${m.record} ${timedUnitByName(m.name)}` : `рекорд ${m.record} пов.`;
     return `<div class="pv-ex" onclick="openExerciseDetail('${esc(m.key).replace(/'/g, "\\'")}')">${dtIcon(m.type, 32)}
       <div class="pv-ex-n"><b>${esc(m.name)}</b><span>${rec} · ${m.sessions.length} ${m.sessions.length === 1 ? 'раз' : m.sessions.length < 5 ? 'рази' : 'разів'}</span></div>
@@ -7499,7 +7543,8 @@ function openExerciseDetail(key) {
   const m = (exStatsCache.length ? exStatsCache : (exStatsCache = exerciseStats())).find(x => x.key === key);
   if (!m) return;
   const color = DT_COLOR[m.type];
-  const pts = m.sessions.map(s => ({ d: s.date, v: m.weighted ? s.maxKg : s.maxReps })).filter(p => p.v > 0);
+  let pts = m.sessions.filter(s => inPeriod(s.date)).map(s => ({ d: s.date, v: m.weighted ? s.maxKg : s.maxReps })).filter(p => p.v > 0);
+  if (!pts.length) pts = m.sessions.map(s => ({ d: s.date, v: m.weighted ? s.maxKg : s.maxReps })).filter(p => p.v > 0);
   let chart = '';
   if (pts.length) {
     const W = 300, H = 120, mn = Math.min(...pts.map(p => p.v)), mx = Math.max(...pts.map(p => p.v)), r = mx - mn || 1;
@@ -7522,7 +7567,7 @@ function openExerciseDetail(key) {
        <div class="td-tile"><div class="td-tv">${m.sessions.length}</div><div class="td-tl">разів</div></div><div class="td-tile"></div>`;
   const sess = [...m.sessions].reverse().slice(0, 12).map(s => `<div class="pv-sess"><span>${fmtShort(parseISO(s.date))}</span><span>${s.sets.map(x => x.is_time_based ? `${x.reps} ${timedUnitByName(x.exercise_name)}` : +x.weight_kg > 0 ? `${fmtKg(+x.weight_kg)}×${x.reps}` : `${x.reps}`).join(', ')}</span></div>`).join('');
   document.getElementById('exdetail-body').innerHTML = `
-    <div class="td-row" style="justify-content:flex-start;gap:12px">${dtIcon(m.type, 40)}<div><div class="sheet-title">${esc(m.name)}</div><div class="td-sub" style="margin:0">${m.weighted ? 'робоча вага за тренування' : 'найкращий підхід за тренування'}</div></div></div>
+    <div class="td-row" style="justify-content:flex-start;gap:12px">${dtIcon(m.type, 40)}<div><div class="sheet-title">${esc(m.name)}</div><div class="td-sub" style="margin:0">${m.weighted ? 'робоча вага' : 'найкращий підхід'} · ${PERIOD_LABEL[pf.period]}</div></div></div>
     <div style="margin-top:12px">${chart}</div>
     <div class="td-tiles" style="margin-top:8px">${tiles}</div>
     ${m.weighted ? '<div class="td-sub">* розрахунковий максимум на 1 повторення за формулою Еплі</div>' : ''}
@@ -7531,6 +7576,226 @@ function openExerciseDetail(key) {
     <button class="td-btn ghost" onclick="document.getElementById('exdetail').classList.add('hidden')">Закрити</button>`;
   document.getElementById('exdetail').classList.remove('hidden');
 }
+
+// ══════════════════════════════════════════════════════════
+// PROGRESS FILTERS: period (all tabs) + type + exercise picker (History)
+// ══════════════════════════════════════════════════════════
+const PERIODS = [['w', 'Тиждень', 7], ['m', 'Місяць', 30], ['q', '3 міс', 90], ['y', 'Рік', 365], ['a', 'Усе', null]];
+const PERIOD_LABEL = { w: 'за 7 днів', m: 'за 30 днів', q: 'за 3 місяці', y: 'за рік', a: 'за весь час' };
+const SEL_COLORS = ['#e8ff47', '#47c8ff', '#ff6b35', '#44ff88', '#c99bff', '#ff5fa2'];
+let pf = { period: 'm', types: [], ex: [], view: 'list' };
+try { const s = JSON.parse(localStorage.getItem('prog_filter_v1') || 'null'); if (s) pf = Object.assign(pf, s); } catch (e) {}
+function savePf() { try { localStorage.setItem('prog_filter_v1', JSON.stringify(pf)); } catch (e) {} }
+function periodFrom() { const p = PERIODS.find(x => x[0] === pf.period); if (!p || !p[2]) return null; const d = todayMid(); d.setDate(d.getDate() - p[2] + 1); return d; }
+function inPeriod(dateStr) { const f = periodFrom(); return !f || parseISO(dateStr) >= f; }
+function periodSegHtml() {
+  return `<div class="pf-seg">${PERIODS.map(([k, l]) => `<button class="${pf.period === k ? 'on' : ''}" onclick="setPeriod('${k}')">${l}</button>`).join('')}</div>`;
+}
+function setPeriod(k) {
+  pf.period = k; savePf();
+  const active = document.querySelector('.section.active');
+  if (!active) return;
+  if (active.id === 'pov') renderOverview(); else if (active.id === 'pex') renderExercises(); else if (active.id === 'myworkouts') renderHistory();
+}
+// time buckets for charts / summaries
+function periodBuckets(forceMonth) {
+  const now = todayMid(), out = [];
+  const firstHist = (myHistory || []).length ? parseISO(myHistory[myHistory.length - 1].date) : now;
+  if (pf.period === 'w' && !forceMonth) {
+    for (let i = 6; i >= 0; i--) { const d = addDays(now, -i); out.push({ from: d, to: d, label: WD[d.getDay()], long: fmtShort(d) }); }
+  } else if ((pf.period === 'm' || pf.period === 'q') && !forceMonth) {
+    const n = pf.period === 'm' ? 5 : 13, cur = mondayOf(now);
+    for (let i = n - 1; i >= 0; i--) { const ws = addDays(cur, -7 * i); out.push({ from: ws, to: addDays(ws, 6), label: `${ws.getDate()}.${String(ws.getMonth() + 1).padStart(2, '0')}`, long: `${fmtShort(ws)} – ${fmtShort(addDays(ws, 6))}` }); }
+  } else {
+    let start = pf.period === 'a' ? new Date(firstHist.getFullYear(), firstHist.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth() - 11, 1);
+    if (pf.period === 'q') start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    for (let d = new Date(start); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      const to = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      out.push({ from: new Date(d), to, label: d.toLocaleDateString('uk', { month: 'short' }).replace('.', ''), long: d.toLocaleDateString('uk', { month: 'long', year: 'numeric' }) });
+    }
+  }
+  return out;
+}
+function inBucket(dateStr, b) { const d = parseISO(dateStr); return d >= b.from && d <= b.to; }
+function barsSvg(vals, labels, color, fmt) {
+  const n = vals.length, W = 262, slot = W / n, bw = Math.min(26, slot - 6), mx = Math.max(1, ...vals);
+  return `<svg viewBox="0 0 ${W} 96" width="100%" height="110" role="img" aria-label="Графік">${vals.map((v, i) => {
+    const h = Math.max(3, Math.round(v / mx * 62)), x = i * slot + (slot - bw) / 2, last = i === n - 1;
+    return `<rect x="${x.toFixed(1)}" y="${78 - h}" width="${bw.toFixed(1)}" height="${h}" rx="4" fill="${last ? color : color + '55'}"/>${last && v ? `<text x="${(x + bw / 2).toFixed(1)}" y="${72 - h}" fill="${color}" font-size="9" text-anchor="middle">${fmt(v)}</text>` : ''}${n <= 13 && (n <= 7 || i % 2 === (n - 1) % 2) ? `<text x="${(x + bw / 2).toFixed(1)}" y="92" fill="#77777d" font-size="8" text-anchor="middle">${labels[i]}</text>` : ''}`;
+  }).join('')}</svg>`;
+}
+
+// ── catalogue of performed exercises, grouped by workout type ──
+function performedExercises() { return exerciseStats(); } // only exercises that have saved sets
+function typeOfKey(key) { const m = performedExercises().find(x => x.key === key); return m ? m.type : 'star'; }
+
+// ── HISTORY ───────────────────────────────────────────────
+function filteredWorkouts() {
+  const hist = (myHistory || []).filter(w => inPeriod(w.date));
+  if (pf.ex.length) return hist.filter(w => (w.workout_sets || []).some(x => x.completed && pf.ex.includes(exKey(x.exercise_name))));
+  if (pf.types.length) return hist.filter(w => pf.types.includes(workoutType(w)));
+  return hist;
+}
+function renderHistory() {
+  const box = document.getElementById('myworkouts-list');
+  const more = document.getElementById('load-more-btn'); if (more) more.style.display = 'none';
+  document.getElementById('myworkouts-toggle').innerHTML = '';
+  const all = performedExercises();
+  const typesPresent = ['pull', 'legs', 'push', 'cardio', 'star'].filter(t => (myHistory || []).some(w => workoutType(w) === t));
+  const chipOn = t => pf.types.includes(t) || pf.ex.some(k => typeOfKey(k) === t);
+  const wos = filteredWorkouts();
+  const exNames = pf.ex.map(k => (all.find(m => m.key === k) || { name: k }).name);
+  const titleBits = [PERIOD_LABEL[pf.period]];
+  if (pf.ex.length) titleBits.push(exNames.length > 2 ? `${exNames.length} вправи` : exNames.join(', '));
+  else if (pf.types.length) titleBits.push(pf.types.map(t => DT_LABEL[t].toLowerCase()).join(', '));
+
+  box.innerHTML = `${periodSegHtml()}
+    <div class="pf-chips">
+      <button class="pf-chip ${!pf.types.length && !pf.ex.length ? 'on' : ''}" onclick="clearPf()">Усі</button>
+      ${typesPresent.map(t => `<button class="pf-chip ${chipOn(t) ? 'on' : ''}" onclick="openPicker('${t}')">${dtIcon(t, 20)}${DT_LABEL[t]}<span class="pf-caret">▾</span></button>`).join('')}
+    </div>
+    ${pf.ex.length ? `<div class="pf-sel">${pf.ex.map((k, i) => `<span class="pf-sel-chip" style="border-color:${SEL_COLORS[i % 6]}55"><i style="background:${SEL_COLORS[i % 6]}"></i>${esc((all.find(m => m.key === k) || { name: k }).name)}<button onclick="removePfEx('${esc(k).replace(/'/g, "\\'")}')">✕</button></span>`).join('')}
+      <button class="pf-sel-add" onclick="openPicker(null)">＋ вправа</button></div>` : ''}
+    ${historySummaryHtml(wos, titleBits.join(' · '))}
+    <div class="pf-seg sm"><button class="${pf.view === 'list' ? 'on' : ''}" onclick="pf.view='list';savePf();renderHistory()">Список</button><button class="${pf.view === 'sum' ? 'on' : ''}" onclick="pf.view='sum';savePf();renderHistory()">Підсумки</button></div>
+    ${pf.view === 'list' ? historyListHtml(wos) : historySumHtml(wos)}`;
+}
+function clearPf() { pf.types = []; pf.ex = []; savePf(); renderHistory(); }
+function removePfEx(k) { pf.ex = pf.ex.filter(x => x !== k); savePf(); renderHistory(); }
+
+function selSetsOf(w) { return (w.workout_sets || []).filter(x => x.completed && pf.ex.includes(exKey(x.exercise_name))); }
+function historySummaryHtml(wos, title) {
+  if (!wos.length) return `<div class="td-card"><div class="td-kicker">${esc(title)}</div><div class="td-sub">За цей період тренувань не знайдено. Спробуйте довший період або інший фільтр.</div></div>`;
+  const useSel = pf.ex.length > 0;
+  const ton = wos.reduce((a, w) => a + (useSel ? selSetsOf(w).filter(x => !x.is_time_based).reduce((b, x) => b + (+x.weight_kg) * (x.reps || 0), 0) : workoutTonnage(w)), 0);
+  const durs = wos.filter(w => w.duration_seconds > 60).map(w => w.duration_seconds);
+  const avg = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 60) : 0;
+  const prsAll = recentPRs(999).filter(p => inPeriod(p.date) && (!useSel || pf.ex.includes(exKey(p.name))) && (useSel || !pf.types.length || pf.types.includes(p.type)));
+  let chart = '';
+  if (useSel) {
+    const stats = performedExercises();
+    const series = pf.ex.map((k, i) => {
+      const m = stats.find(x => x.key === k); if (!m) return null;
+      const pts = m.sessions.filter(s => inPeriod(s.date)).map(s => ({ d: s.date, v: m.weighted ? s.maxKg : s.maxReps })).filter(p => p.v > 0);
+      return { m, pts, color: SEL_COLORS[i % 6] };
+    }).filter(Boolean);
+    chart = multiLineSvg(series);
+    const single = series.length === 1 && series[0].pts.length >= 2 ? series[0] : null;
+    if (single) { const d = +(single.pts[single.pts.length - 1].v - single.pts[0].v).toFixed(1); chart += `<div class="td-row" style="margin-top:4px"><span class="td-sub" style="margin:0">${d > 0 ? '+' : ''}${fmtKg(d)} ${single.m.weighted ? 'кг' : 'пов.'} ${PERIOD_LABEL[pf.period]}</span><button class="td-link" style="margin:0" onclick="openExerciseDetail('${esc(single.m.key).replace(/'/g, "\\'")}')">Детальніше →</button></div>`; }
+  } else {
+    const bks = periodBuckets();
+    chart = barsSvg(bks.map(b => wos.filter(w => inBucket(w.date, b)).reduce((a, w) => a + workoutTonnage(w), 0)), bks.map(b => b.label), '#e8ff47', fmtTon);
+  }
+  return `<div class="td-card"><div class="td-kicker">${esc(title)}</div>
+    <div class="td-tiles">
+      <div class="td-tile"><div class="td-tv">${wos.length}</div><div class="td-tl">тренувань</div></div>
+      <div class="td-tile"><div class="td-tv">${fmtTon(ton)}</div><div class="td-tl">тоннаж</div></div>
+      <div class="td-tile"><div class="td-tv">${avg || '—'}<small>${avg ? ' хв' : ''}</small></div><div class="td-tl">сер. час</div></div>
+      <div class="td-tile"><div class="td-tv" style="color:${prsAll.length ? 'var(--accent)' : ''}">${prsAll.length}</div><div class="td-tl">рекорди</div></div>
+    </div>${chart}</div>`;
+}
+function multiLineSvg(series) {
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) return '<div class="td-sub">Немає даних для графіка за цей період.</div>';
+  const W = 300, H = 120, dates = [...new Set(all.map(p => p.d))].sort();
+  const t0 = parseISO(dates[0]).getTime(), t1 = parseISO(dates[dates.length - 1]).getTime(), tr = t1 - t0 || 1;
+  const mn = Math.min(...all.map(p => p.v)), mx = Math.max(...all.map(p => p.v)), r = mx - mn || 1;
+  const X = d => dates.length === 1 ? W - 12 : 12 + (parseISO(d).getTime() - t0) / tr * (W - 24);
+  const Y = v => H - 22 - (v - mn) / r * (H - 40);
+  const lines = series.map(s => s.pts.length ? `<polyline points="${s.pts.map(p => `${X(p.d).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>${s.pts.map((p, i) => `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === s.pts.length - 1 ? 4 : 2.5}" fill="${s.color}"/>`).join('')}` : '').join('');
+  const legend = series.length > 1 ? `<div class="pf-legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.m.name)} ${s.pts.length ? fmtKg(s.pts[s.pts.length - 1].v) + (s.m.weighted ? ' кг' : '') : '—'}</span>`).join('')}</div>`
+    : (series[0] && series[0].pts.length ? `<div class="pf-legend"><span><i style="background:${series[0].color}"></i>${esc(series[0].m.name)}: ${fmtKg(series[0].pts[series[0].pts.length - 1].v)}${series[0].m.weighted ? ' кг' : ' пов.'}</span></div>` : '');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="margin-top:10px" role="img" aria-label="Динаміка вправ">${lines}
+    <text x="12" y="${H - 4}" fill="#77777d" font-size="9">${fmtShort(parseISO(dates[0]))}</text>
+    <text x="${W - 12}" y="${H - 4}" fill="#77777d" font-size="9" text-anchor="end">${fmtShort(parseISO(dates[dates.length - 1]))}</text></svg>${legend}`;
+}
+const FEEL_STR = { great: '💪 Відмінно', good: '😊 Добре', ok: '😐 Нормально', hard: '😓 Важко' };
+function historyListHtml(wos) {
+  if (!wos.length) return '';
+  const prSet = new Set(recentPRs(9999).map(p => p.date + '|' + exKey(p.name)));
+  return wos.map((w, idx) => {
+    const d = parseISO(w.date), cardId = 'h2-' + w.id;
+    const groups = {};
+    (w.workout_sets || []).forEach(x => { (groups[x.exercise_name] = groups[x.exercise_name] || []).push(x); });
+    const hl = pf.ex.length ? Object.entries(groups).filter(([n]) => pf.ex.includes(exKey(n))).map(([n, sets]) => {
+      const done = sets.filter(x => x.completed).sort((a, b) => a.set_number - b.set_number);
+      const txt = done.map(x => x.is_time_based ? `${x.reps} ${timedUnitByName(n)}` : +x.weight_kg > 0 ? `${fmtKg(+x.weight_kg)}×${x.reps}` : `${x.reps}`).join(', ');
+      const i = pf.ex.indexOf(exKey(n));
+      return `<span class="pf-hl" style="color:${SEL_COLORS[i % 6]};background:${SEL_COLORS[i % 6]}1f">${esc(n)}: ${txt}${prSet.has(w.date + '|' + exKey(n)) ? ' · 🏆' : ''}</span>`;
+    }).join('') : '';
+    const body = Object.entries(groups).map(([n, sets]) => `<div class="wo-hist-ex ${pf.ex.includes(exKey(n)) ? 'pf-ex-on' : ''}"><div class="wo-hist-ex-name">${esc(n)}</div>${sets.sort((a, b) => a.set_number - b.set_number).map(x => `<div class="wo-hist-set">${x.completed ? '<span class="done-mark">✓</span>' : '<span>—</span>'}<span>Підхід ${x.set_number}:</span><span>${x.is_time_based ? (x.reps ? `${x.reps} ${timedUnitByName(n)}` : 'виконано') : `${+x.weight_kg > 0 ? fmtKg(+x.weight_kg) + ' кг × ' : ''}${x.reps} пов.`}</span></div>`).join('')}</div>`).join('')
+      + (w.cardio_sessions || []).filter(c => c.completed).map(c => `<div class="wo-hist-ex"><div class="wo-hist-ex-name">Кардіо</div><div class="wo-hist-set"><span class="done-mark">✓</span><span>${esc(c.cardio_type || '')}</span><span>${c.duration_minutes} хв</span></div></div>`).join('');
+    return `<div class="wo-hist-card" id="${cardId}">
+      <div class="wo-hist-header" onclick="toggleHistCard('${cardId}')">
+        <div class="wo-hist-date"><div class="hday">${d.getDate()}</div><div class="hmon">${d.toLocaleString('uk', { month: 'short' }).replace('.', '')}</div></div>
+        ${dtIcon(workoutType(w), 32)}
+        <div class="wo-hist-info"><strong>${esc(w.day_name || '')}</strong>
+          <span>${esc(stageName(w.phase))} · ${Math.floor((w.duration_seconds || 0) / 60)} хв${FEEL_STR[w.feeling] ? ' · ' + FEEL_STR[w.feeling] : ''}</span>${hl ? `<div class="pf-hls">${hl}</div>` : ''}</div>
+        <span class="wo-hist-arrow">›</span>
+      </div>
+      <div class="wo-hist-body">${body || '<div style="color:#555;font-size:12px">Немає даних</div>'}
+        <button class="hist-del-btn" onclick="deleteWorkout('${w.id}', '${cardId}')">🗑 Видалити тренування</button></div></div>`;
+  }).join('');
+}
+function historySumHtml(wos) {
+  if (!wos.length) return '';
+  const bks = periodBuckets(pf.period === 'y' || pf.period === 'a').reverse();
+  const stats = pf.ex.length ? performedExercises() : [];
+  return bks.map(b => {
+    const ws = wos.filter(w => inBucket(w.date, b));
+    if (!ws.length && b !== bks[0]) return '';
+    const ton = ws.reduce((a, w) => a + workoutTonnage(w), 0), cardio = ws.reduce((a, w) => a + workoutCardioMin(w), 0);
+    const wt = weightAtOrBefore(b.to); const wIn = wt && parseISO(wt.date) >= b.from ? wt : null;
+    const exLines = pf.ex.map((k, i) => {
+      const m = stats.find(x => x.key === k); if (!m) return '';
+      const ss = m.sessions.filter(s => inBucket(s.date, b)); if (!ss.length) return '';
+      const best = m.weighted ? fmtKg(Math.max(...ss.map(s => s.maxKg))) + ' кг' : Math.max(...ss.map(s => s.maxReps)) + ' пов.';
+      return `<div class="pf-sumex"><i style="background:${SEL_COLORS[i % 6]}"></i>${esc(m.name)}<b>${best}</b></div>`;
+    }).join('');
+    const types = {}; ws.forEach(w => { const t = workoutType(w); types[t] = (types[t] || 0) + 1; });
+    return `<div class="td-card"><div class="td-row"><div class="td-kicker" style="margin:0">${esc(b.long)}</div><div class="pf-types">${Object.entries(types).map(([t, n]) => `<span>${dtIcon(t, 20)}${n}</span>`).join('')}</div></div>
+      <div class="td-tiles" style="margin-top:8px">
+        <div class="td-tile"><div class="td-tv">${ws.length}</div><div class="td-tl">тренувань</div></div>
+        <div class="td-tile"><div class="td-tv">${fmtTon(ton)}</div><div class="td-tl">тоннаж</div></div>
+        <div class="td-tile"><div class="td-tv">${cardio}<small> хв</small></div><div class="td-tl">кардіо</div></div>
+        <div class="td-tile"><div class="td-tv">${wIn ? fmtKg(wIn.kg) : '—'}</div><div class="td-tl">вага, кг</div></div>
+      </div>${exLines}</div>`;
+  }).join('');
+}
+
+// ── EXERCISE PICKER (bottom sheet, multi-select, grouped by type) ──
+let pickerSel = [];
+let pickerTypeOnly = null;
+function openPicker(type) {
+  const all = performedExercises();
+  if (!all.length) { showToast('Ще немає збережених вправ'); return; }
+  pickerSel = [...pf.ex];
+  const order = ['pull', 'legs', 'push', 'cardio', 'star'];
+  const groups = order.filter(t => all.some(m => m.type === t)).sort((a, b) => (b === type) - (a === type));
+  pickerTypeOnly = type;
+  document.getElementById('picker-body').innerHTML = `
+    <div class="sheet-title">Оберіть вправи</div>
+    <div class="td-sub">Тільки ті, які ви вже виконували. Можна обрати кілька — порівняєте на одному графіку.</div>
+    ${type ? `<button class="td-btn ghost" style="margin-top:12px" onclick="pickType('${type}')">${dtIcon(type, 22)} Усі тренування «${DT_LABEL[type]}» без вибору вправ</button>` : ''}
+    ${groups.map(t => `<div class="pk-group"><div class="pk-head">${dtIcon(t, 24)}<b>${DT_LABEL[t]}</b><span>${all.filter(m => m.type === t).length}</span></div>
+      ${all.filter(m => m.type === t).map(m => `<label class="pk-row"><input type="checkbox" value="${esc(m.key)}" ${pickerSel.includes(m.key) ? 'checked' : ''} onchange="pickToggle(this)">
+        <span class="pk-n"><b>${esc(m.name)}</b><span>${m.sessions.length} ${m.sessions.length === 1 ? 'раз' : m.sessions.length < 5 ? 'рази' : 'разів'} · востаннє ${fmtShort(parseISO(m.last))}${m.weighted ? ' · рекорд ' + fmtKg(m.record) + ' кг' : ''}</span></span></label>`).join('')}</div>`).join('')}
+    <div class="pk-actions"><button class="td-btn" id="pk-apply" onclick="applyPicker()">Показати${pickerSel.length ? ' (' + pickerSel.length + ')' : ''}</button>
+    <button class="td-btn ghost" onclick="closePicker()">Скасувати</button></div>`;
+  document.getElementById('picker').classList.remove('hidden');
+}
+function pickToggle(cb) {
+  if (cb.checked) { if (pickerSel.length >= 6) { cb.checked = false; showToast('Не більше 6 вправ одночасно'); return; } pickerSel.push(cb.value); }
+  else pickerSel = pickerSel.filter(k => k !== cb.value);
+  document.getElementById('pk-apply').textContent = 'Показати' + (pickerSel.length ? ` (${pickerSel.length})` : '');
+}
+function pickType(t) { pf.types = [t]; pf.ex = []; savePf(); closePicker(); renderHistory(); }
+function applyPicker() {
+  pf.ex = [...pickerSel];
+  pf.types = pf.ex.length ? [] : (pickerTypeOnly ? [pickerTypeOnly] : []);
+  savePf(); closePicker(); renderHistory();
+}
+function closePicker() { document.getElementById('picker').classList.add('hidden'); }
 
 // ── TOAST ─────────────────────────────────────────────────
 function showToast(msg) {
@@ -7724,6 +7989,9 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
     <button class="td-btn ghost" onclick="closeAddExercise()">Скасувати</button>
   </div>
 </div>
+
+<!-- EXERCISE PICKER -->
+<div id="picker" class="hidden" onclick="if(event.target.id==='picker')closePicker()"><div class="sheet-box sum-box" id="picker-body"></div></div>
 
 <!-- EXERCISE DETAIL -->
 <div id="exdetail" class="hidden" onclick="if(event.target.id==='exdetail')this.classList.add('hidden')"><div class="sheet-box sum-box" id="exdetail-body"></div></div>
