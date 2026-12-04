@@ -1319,7 +1319,7 @@
   .td-ask { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(71,200,255,0.08); border: 1px solid rgba(71,200,255,0.3);
     font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.45; }
   .td-ask b { color: var(--text); }
-  .wo-add-ex { width: 100%; height: 50px; margin: 6px 0 120px; border-radius: 16px; border: 1.5px dashed rgba(232,255,71,0.45);
+  .wo-add-ex { width: 100%; height: 50px; margin: 6px 0 4px; border-radius: 16px; border: 1.5px dashed rgba(232,255,71,0.45);
     background: rgba(232,255,71,0.05); color: var(--accent); font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; }
   .wo-rm-ex { margin-top: 8px; background: none; border: none; color: #ff7b7b; font-size: 12px; cursor: pointer; padding: 4px 0; }
   #rest-bar { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 9999; max-width: 520px; margin: 0 auto;
@@ -1345,6 +1345,19 @@
     padding: 8px 2px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Inter', sans-serif; }
   .sum-feel-btn span { font-size: 24px; }
   .sum-feel-btn.on { background: rgba(232,255,71,0.15); border-color: var(--accent); color: var(--text); }
+  #active-bar { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 9000; max-width: 560px; margin: 0 auto;
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; cursor: pointer; font-family: 'Inter', sans-serif;
+    background: var(--accent); color: #0a0a0a; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
+  #active-bar.hidden { display: none; }
+  .ab-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0261b; animation: abPulse 1.2s infinite; flex-shrink: 0; }
+  @keyframes abPulse { 50% { opacity: .3; } }
+  #active-bar-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #active-bar-text b { font-size: 14px; } #active-bar-text span { font-size: 12px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-go { font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .td-locked { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(255,179,71,0.08); border: 1px solid rgba(255,179,71,0.35);
+    font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.45; }
+  .td-locked b { color: var(--text); }
+  .wo-cancel-wo { display: block; margin: 4px auto 120px; background: none; border: none; color: #ff7b7b; font-size: 13px; cursor: pointer; padding: 8px; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -4787,6 +4800,7 @@ function onLogout() {
   document.getElementById('user-bar').style.display = 'none';
   document.getElementById('profile-screen').classList.add('hidden');
   document.getElementById('auth-screen').classList.remove('hidden');
+  updateActiveBar();
 }
 
 function switchAuthTab(mode) {
@@ -5078,16 +5092,16 @@ let wo_prev = {}; // ei -> { last:{date, sets}, rec:{kg, why, dir} }
 const _origOpenWorkout = openWorkout;
 window.openWorkout = function(phase, dayId, opts = {}) {
   const existing = readDraft();
-  if (existing && !opts.restore && draftDoneCount(existing) > 0 &&
-      !(existing.phase === phase && existing.dayId === dayId)) {
+  if (existing && !opts.restore && !(existing.phase === phase && existing.dayId === dayId)) {
     const ed = WORKOUT_DATA[existing.phase][existing.dayId];
-    openSheet('Є незавершене тренування', `${ed.name}: відмічено ${draftDoneCount(existing)} підх. Що з ним зробити?`, [
-      { label: 'Продовжити його', cls: 'primary', fn: () => resumeDraft() },
-      { label: 'Видалити і почати нове', cls: 'danger', fn: () => { clearDraft(); window.openWorkout(phase, dayId); } },
-      { label: 'Скасувати', fn: () => {} }
+    openSheet('Тренування вже триває', `${ed.name} · ${activeElapsedText(existing)} · відмічено ${draftDoneCount(existing)} підх. Нове можна почати, коли завершите або скасуєте поточне.`, [
+      { label: '↺ Повернутися до тренування', cls: 'primary', fn: () => resumeDraft() },
+      { label: 'Скасувати поточне і почати нове', cls: 'danger', fn: () => confirmCancelActive(() => window.openWorkout(phase, dayId, opts)) },
+      { label: 'Закрити', fn: () => {} }
     ]);
     return;
   }
+  if (existing && !opts.restore) { resumeDraft(); return; }
   wo_curPhase = phase;
   wo_curDayId = dayId;
   wo_prev = {};
@@ -5105,6 +5119,8 @@ window.openWorkout = function(phase, dayId, opts = {}) {
   applyRecommendations(myHistory || []);
   if (draft) applyDraft(draft);
   wo_renderExercises();
+  saveDraft(); // the workout is "in progress" from the moment it is opened
+  updateActiveBar();
   if (!myHistory) loadHistory().then(h => { if (wo_curPhase === phase && wo_curDayId === dayId) { applyRecommendations(h); wo_renderExercises(); } });
 };
 
@@ -5165,14 +5181,14 @@ window.wo_renderExercises = function() {
     const body = document.getElementById('wo-sets' + ei);
     if (body) body.insertAdjacentHTML('beforeend', `<button class="wo-rm-ex" onclick="removeCustomExercise(${ei})">✕ Прибрати вправу</button>`);
   });
-  document.getElementById('wo-ex-list').insertAdjacentHTML('beforeend', '<button class="wo-add-ex" onclick="openAddExercise()">＋ Додати вправу</button>');
+  document.getElementById('wo-ex-list').insertAdjacentHTML('beforeend', '<button class="wo-add-ex" onclick="openAddExercise()">＋ Додати вправу</button><button class="wo-cancel-wo" onclick="confirmCancelActive()">Скасувати тренування</button>');
 };
 
 function resumeDraft() {
   const d = readDraft();
-  if (!d) { showToast('Чернетку не знайдено'); return; }
+  if (!d) { showToast('Активного тренування немає'); updateActiveBar(); return; }
   window.openWorkout(d.phase, d.dayId, { restore: d });
-  showToast('↺ Тренування відновлено');
+  updateActiveBar();
 }
 
 function hideOverlay() {
@@ -5183,16 +5199,46 @@ function hideOverlay() {
 
 // "‹ Назад": nothing ticked → just close; otherwise keep as draft
 window.backFromWorkout = function() {
-  if (doneSetsCount() === 0 && !cardioDone()) {
-    clearInterval(wo_timerInt); wo_running = false; clearDraft(); hideOverlay(); wo_userTouched = {};
-    return;
-  }
   saveDraft();
   clearInterval(wo_timerInt);
   hideOverlay();
-  showToast('Тренування на паузі — продовжити можна з «Сьогодні»');
+  updateActiveBar();
+  showToast('Тренування триває — повернутися можна будь-коли');
   if (document.getElementById('today').classList.contains('active')) renderToday();
 };
+
+function activeElapsedSec(d) { return d.running && d.t0 ? Math.floor((Date.now() - d.t0) / 1000) : (d.elapsed || 0); }
+function activeElapsedText(d) {
+  const sec = activeElapsedSec(d);
+  if (!sec && !d.running) return 'таймер не запущено';
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+}
+function confirmCancelActive(after) {
+  openSheet('Скасувати тренування?', 'Відмічені підходи не збережуться, тренування не потрапить в історію.', [
+    { label: 'Так, скасувати', cls: 'danger', fn: () => {
+      clearDraft(); clearInterval(wo_timerInt); wo_running = false; wo_userTouched = {};
+      if (document.getElementById('workout-overlay').classList.contains('visible')) hideOverlay();
+      updateActiveBar(); renderToday(); showToast('Тренування скасовано');
+      if (after) after();
+    } },
+    { label: 'Ні, продовжую', fn: () => {} }
+  ]);
+}
+// Floating "workout in progress" bar, visible on every screen while the workout screen is closed
+let activeBarInt = null;
+function updateActiveBar() {
+  const bar = document.getElementById('active-bar');
+  const d = currentUser ? readDraft() : null;
+  const overlayOpen = document.getElementById('workout-overlay').classList.contains('visible');
+  if (!d || overlayOpen) { bar.classList.add('hidden'); clearInterval(activeBarInt); activeBarInt = null; return; }
+  const name = WORKOUT_DATA[d.phase][d.dayId].name;
+  bar.classList.remove('hidden');
+  const paint = () => { const x = readDraft(); if (!x) return updateActiveBar();
+    document.getElementById('active-bar-text').innerHTML = `<b>Тренування триває</b><span>${esc(name)} · ${activeElapsedText(x)} · ${draftDoneCount(x)} підх.</span>`; };
+  paint();
+  if (!activeBarInt) activeBarInt = setInterval(paint, 1000);
+}
 
 window.closeWorkout = window.backFromWorkout;
 
@@ -5422,6 +5468,7 @@ async function saveFromSummary() {
   closeSummary();
   clearInterval(wo_timerInt); wo_running = false; clearDraft(); wo_userTouched = {};
   hideOverlay();
+  updateActiveBar();
   await loadHistory(true);
   showMainSection('today');
 }
@@ -6370,7 +6417,8 @@ async function afterLoginReady() {
   sel = null;
   renderToday();
   const d = readDraft();
-  if (d && draftDoneCount(d) > 0 && Date.now() - d.ts < 3 * 3600 * 1000) resumeDraft();
+  updateActiveBar();
+  if (d && Date.now() - d.ts < 15 * 60 * 1000) resumeDraft(); // page was reloaded mid-workout
 }
 
 // ── TODAY ─────────────────────────────────────────────────
@@ -6448,7 +6496,7 @@ function pickerHtml() {
     return `<div class="td-ex"><div class="td-ex-n">${esc(ex.n)}</div><div class="td-ex-v">${vol}${kg}</div></div>`;
   }).join('');
   const draft = readDraft();
-  const isDraft = draft && draft.phase === phase && draft.dayId === sel.letter && draftDoneCount(draft) > 0;
+  const isDraft = !!draft;
 
   return `<div class="td-card td-hero">
     <div class="td-kicker">Тренування</div>
@@ -6474,7 +6522,8 @@ function pickerHtml() {
       ${rows}
       ${data.cardio ? `<div class="td-cardio">${esc(data.cardio)}</div>` : ''}
     </div>
-    <button class="td-btn" onclick="${isDraft ? 'resumeDraft()' : 'startPicked()'}">${isDraft ? '↺ Продовжити тренування' : '▶ Почати тренування'}</button>
+    ${isDraft ? `<div class="td-locked">⏱ Зараз триває <b>${WORKOUT_DATA[draft.phase][draft.dayId].name}</b>. Нове тренування можна почати після завершення поточного.</div>
+      <button class="td-btn" onclick="resumeDraft()">↺ Повернутися до тренування</button>` : `<button class="td-btn" onclick="startPicked()">▶ Почати тренування</button>`}
     <div class="td-hint">${hasHist ? 'Ваги підібрані з ваших минулих результатів. ↑ — час додати вагу.' : 'Стартові ваги з плану. Легко — додавайте, важко — зменшуйте; техніка понад усе.'}</div>
   </div>`;
 }
@@ -6485,6 +6534,7 @@ function startPicked() {
   sel.date = document.getElementById('pk-date').value || localISO(new Date());
   saveSel();
   window.openWorkout(selPhase(), sel.letter, { weekInPhase: selWIP(), date: sel.date });
+  if (document.getElementById('workout-overlay').classList.contains('visible') && !wo_running && !wo_elapsed) { toggleTimer(); saveDraft(); }
 }
 
 // ── REMINDER CARDS ────────────────────────────────────────
@@ -6492,12 +6542,12 @@ function dismissed(key) { try { return localStorage.getItem('dismiss_' + key) ==
 function dismiss(key) { try { localStorage.setItem('dismiss_' + key, localISO(new Date())); } catch (e) {} renderToday(); }
 function draftCardHtml() {
   const draft = readDraft();
-  if (!draft || draftDoneCount(draft) === 0) return '';
+  if (!draft) return '';
   const d = WORKOUT_DATA[draft.phase][draft.dayId];
   return `<div class="rm-card rm-draft"><div class="rm-ico">⏸</div><div class="rm-body">
-    <b>Незавершене тренування</b><span>${d.name} · відмічено ${draftDoneCount(draft)} підх.</span>
-    <div class="rm-actions"><button class="td-btn sm" onclick="resumeDraft()">Продовжити</button>
-    <button class="td-btn sm ghost" onclick="discardDraft()">Видалити</button></div></div></div>`;
+    <b>Тренування триває</b><span>${d.name} · ${activeElapsedText(draft)} · відмічено ${draftDoneCount(draft)} підх.</span>
+    <div class="rm-actions"><button class="td-btn sm" onclick="resumeDraft()">↺ Повернутися</button>
+    <button class="td-btn sm ghost" onclick="confirmCancelActive()">Скасувати</button></div></div></div>`;
 }
 function measCardHtml() {
   const lastWaist = [...myMeas].reverse().find(m => m.waist_cm);
@@ -6508,7 +6558,8 @@ function measCardHtml() {
     <div class="rm-actions"><button class="td-btn sm" onclick="showMainSection('progress')">Внести заміри</button>
     <button class="td-btn sm ghost" onclick="dismiss('meas')">Пізніше</button></div></div></div>`;
 }
-function discardDraft() {
+function discardDraft() { return confirmCancelActive(); }
+function _oldDiscardDraft() {
   openSheet('Видалити незавершене тренування?', 'Відмічені підходи не збережуться.', [
     { label: 'Видалити', cls: 'danger', fn: () => { clearDraft(); renderToday(); } },
     { label: 'Скасувати', fn: () => {} }
@@ -6729,6 +6780,11 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
     <button class="db-retry" onclick="checkBackend(true)">Перевірити ще раз</button>
     <button class="db-close" onclick="document.getElementById('db-banner').classList.add('hidden')">Закрити</button>
   </div>
+</div>
+
+<!-- ACTIVE WORKOUT BAR -->
+<div id="active-bar" class="hidden" onclick="resumeDraft()">
+  <div class="ab-dot"></div><div id="active-bar-text"></div><div class="ab-go">Повернутися ›</div>
 </div>
 
 <!-- REST TIMER -->
