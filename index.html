@@ -1524,6 +1524,24 @@
   .px-ss-h { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; font-family: 'Inter', sans-serif; }
   .px-ss-h b { color: #e2c8ff; font-size: 13px; } .px-ss-h span { font-size: 11px; color: rgba(255,255,255,0.5); }
   .px-ss .px-num { background: rgba(180,107,255,0.15); color: #d6b3ff; }
+  #tech { position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,0,0.7); display: flex; align-items: flex-end; justify-content: center; }
+  #tech.hidden { display: none; }
+  .tech-grip { width: 38px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); margin: -8px auto 12px; }
+  .tech-player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+  .tech-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tech-title { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 12px; font-family: 'Inter', sans-serif; }
+  .tech-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tech-tags span { font-size: 11px; padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7); font-family: 'Inter', sans-serif; }
+  .tech-k { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin: 16px 0 4px; font-family: 'Inter', sans-serif; }
+  .tech-k.ok, .tech-li .ok { color: var(--green); } .tech-k.bad, .tech-li .bad { color: #ff7b7b; }
+  .tech-li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.85); font-family: 'Inter', sans-serif; }
+  .tech-li span { font-weight: 800; width: 14px; flex-shrink: 0; }
+  .tech-yt { display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 16px; }
+  .tech-open { display: block; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); margin: 10px 0 0; font-family: 'Inter', sans-serif; }
+  .tech-btn { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 4px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.4); color: var(--accent); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; }
+  .px-tile.px-tech { cursor: pointer; }
+  .px-play { font-style: normal; color: var(--accent); font-weight: 600; }
   #sheet { position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
   #sheet.hidden { display: none; }
   .sheet-box {
@@ -4748,6 +4766,7 @@ function wo_renderExercises() {
       </div>
       <div class="wo-sets-body" id="wo-sets${ei}" style="display:${open ? 'block' : 'none'}">
         <span class="wo-target">Ціль: ${ex.note}</span>
+        ${techBtnHtml(ex.n)}
         ${wo_prevLabel(ei)}
         ${setsHtml}
       </div>
@@ -6725,7 +6744,8 @@ function pickerHtml() {
     const vol = exKind(ex) === 'reps' ? `${ex.sets} × ${ex.reps}` : ex.note;
     const rs = restSecondsFor(ex);
     const kg = rec ? `<span class="px-kg px-${rec.dir}">${rec.dir === 'up' ? '↑ ' : rec.dir === 'down' ? '↓ ' : ''}${fmtKg(rec.kg)} кг</span>` : '<span class="px-kg px-none">без ваги</span>';
-    return `<div class="px-tile"><span class="px-num">${++num}</span><div class="px-main"><b>${esc(ex.n.replace(/^⚡\s*/, ''))}</b><span>${vol}${rs ? ` · відпочинок ${rs} с` : ''}</span></div>${kg}</div>`;
+    const hasTech = !!techFor(ex.n);
+    return `<div class="px-tile ${hasTech ? 'px-tech' : ''}" ${hasTech ? `onclick="openTech('${esc(ex.n).replace(/'/g, "\\'")}')"` : ''}><span class="px-num">${++num}</span><div class="px-main"><b>${esc(ex.n.replace(/^⚡\s*/, ''))}</b><span>${vol}${rs ? ` · відпочинок ${rs} с` : ''}${hasTech ? ' · <em class="px-play">▶ техніка</em>' : ''}</span></div>${kg}</div>`;
   };
   let rows = '';
   for (let i = 0; i < data.exercises.length; i++) {
@@ -7614,6 +7634,7 @@ function openExerciseDetail(key) {
   const sess = [...m.sessions].reverse().slice(0, 12).map(s => `<div class="pv-sess"><span>${fmtShort(parseISO(s.date))}</span><span>${s.sets.map(x => x.is_time_based ? `${x.reps} ${timedUnitByName(x.exercise_name)}` : +x.weight_kg > 0 ? `${fmtKg(+x.weight_kg)}×${x.reps}` : `${x.reps}`).join(', ')}</span></div>`).join('');
   document.getElementById('exdetail-body').innerHTML = `
     <div class="td-row" style="justify-content:flex-start;gap:12px">${dtIcon(m.type, 40)}<div><div class="sheet-title">${esc(m.name)}</div><div class="td-sub" style="margin:0">${m.weighted ? 'робоча вага' : 'найкращий підхід'} · ${PERIOD_LABEL[pf.period]}</div></div></div>
+    ${techFor(m.name) ? `<button class="tech-btn" style="margin-top:10px" onclick="openTech('${esc(m.name).replace(/'/g, "\\'")}')">▶ Техніка виконання</button>` : ''}
     <div style="margin-top:12px">${chart}</div>
     <div class="td-tiles" style="margin-top:8px">${tiles}</div>
     ${m.weighted ? '<div class="td-sub">* розрахунковий максимум на 1 повторення за формулою Еплі</div>' : ''}
@@ -7858,6 +7879,45 @@ function applyPicker() {
 }
 function closePicker() { document.getElementById('picker').classList.add('hidden'); }
 
+// ══════════════════════════════════════════════════════════
+// TECHNIQUE: video (YouTube, plays inside the app) + cues + common mistakes
+// ══════════════════════════════════════════════════════════
+const EX_TECH = {
+  squat: {
+    video: '5Lm6U4zNzi0', start: 0, author: 'Твій онлайн клуб', lang: 'укр',
+    cues: [
+      'Гриф лежить на трапеціях, трохи нижче шиї; лікті спрямовані вниз',
+      'Стопи на ширині плечей, носки розвернуті на 15–30°, коліна йдуть за носками',
+      'Перед спуском — вдих і напружений корпус; спина нейтральна, вага на всю стопу'
+    ],
+    mistakes: [
+      'Коліна «завалюються» всередину на підйомі',
+      'Округлення поперека внизу або відрив пʼят від підлоги'
+    ]
+  }
+};
+function techFor(name) { return EX_TECH[exKey(name)] || null; }
+function openTech(name) {
+  const t = techFor(name);
+  if (!t) return;
+  const src = `https://www.youtube-nocookie.com/embed/${t.video}?playsinline=1&rel=0&modestbranding=1${t.start ? '&start=' + t.start : ''}`;
+  document.getElementById('tech-body').innerHTML = `
+    <div class="tech-grip"></div>
+    <div class="tech-player"><iframe src="${src}" title="Техніка: ${esc(name)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="tech-title">${esc(name)}</div>
+    <div class="tech-tags"><span>${esc(t.author)}</span><span>${esc(t.lang)}</span>${t.start ? `<span>з ${Math.floor(t.start / 60)}:${String(t.start % 60).padStart(2, '0')}</span>` : ''}</div>
+    <div class="tech-k ok">Ключові підказки</div>
+    ${t.cues.map(c => `<div class="tech-li"><span class="ok">✓</span>${esc(c)}</div>`).join('')}
+    <div class="tech-k bad">Типові помилки</div>
+    ${t.mistakes.map(c => `<div class="tech-li"><span class="bad">✕</span>${esc(c)}</div>`).join('')}
+    <a class="td-btn ghost tech-yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent('техніка ' + name)}" target="_blank" rel="noopener">Інші відео на YouTube</a>
+    <a class="tech-open" href="https://www.youtube.com/watch?v=${t.video}" target="_blank" rel="noopener">Не відтворюється? Відкрити на YouTube</a>
+    <button class="td-btn" onclick="closeTech()">Закрити</button>`;
+  document.getElementById('tech').classList.remove('hidden');
+}
+function closeTech() { document.getElementById('tech').classList.add('hidden'); document.getElementById('tech-body').innerHTML = ''; } // removing the iframe stops playback
+function techBtnHtml(name) { return techFor(name) ? `<button class="tech-btn" onclick="event.stopPropagation();openTech('${esc(name).replace(/'/g, "\\'")}')">▶ Техніка</button>` : ''; }
+
 // ── TOAST ─────────────────────────────────────────────────
 function showToast(msg) {
   const t = document.getElementById('save-toast');
@@ -8050,6 +8110,9 @@ document.addEventListener('DOMContentLoaded', () => { checkBackend(); initAuth()
     <button class="td-btn ghost" onclick="closeAddExercise()">Скасувати</button>
   </div>
 </div>
+
+<!-- TECHNIQUE -->
+<div id="tech" class="hidden" onclick="if(event.target.id==='tech')closeTech()"><div class="sheet-box sum-box" id="tech-body"></div></div>
 
 <!-- EXERCISE PICKER -->
 <div id="picker" class="hidden" onclick="if(event.target.id==='picker')closePicker()"><div class="sheet-box sum-box" id="picker-body"></div></div>
