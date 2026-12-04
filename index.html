@@ -7561,19 +7561,28 @@ function renderExercises() {
   const box = document.getElementById('pex-body');
   exStatsCache = exerciseStats();
   if (!exStatsCache.length) { box.innerHTML = '<div class="empty-hist"><span class="big">🏋️</span>Тут зʼявляться ваші вправи з графіками прогресу після першого збереженого тренування.</div>'; return; }
-  const list = exStatsCache.filter(m => (!exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase())) && m.sessions.some(x => inPeriod(x.date)));
-  box.innerHTML = `${periodSegHtml()}<input class="td-input" placeholder="Пошук вправи" value="${esc(exFilter)}" oninput="exFilter=this.value;renderExerciseList()" style="margin-bottom:12px">
+  let list = exStatsCache.filter(m => m.sessions.some(x => inPeriod(x.date)));
+  if (pf.ex.length) list = list.filter(m => pf.ex.includes(m.key));
+  else if (pf.types.length) list = list.filter(m => pf.types.includes(m.type));
+  let compare = '';
+  if (pf.ex.length) {
+    const series = pf.ex.map((k, i) => { const m = exStatsCache.find(x => x.key === k); if (!m) return null;
+      return { m, color: SEL_COLORS[i % 6], pts: m.sessions.filter(s => inPeriod(s.date)).map(s => ({ d: s.date, v: m.weighted ? s.maxKg : s.maxReps })).filter(p => p.v > 0) }; }).filter(Boolean);
+    compare = `<div class="td-card"><div class="td-kicker">Динаміка · ${PERIOD_LABEL[pf.period]}</div>${multiLineSvg(series)}</div>`;
+  }
+  const hint = pf.ex.length || pf.types.length ? '' : '<div class="td-sub" style="margin:-4px 0 10px">Натисніть на тип, щоб обрати вправи і порівняти їх на одному графіку.</div>';
+  box.innerHTML = `${periodSegHtml()}${filterChipsHtml()}${hint}${compare}
     <div class="td-card" style="padding:4px 14px" id="pex-list">${exListHtml(list)}</div>`;
 }
-function renderExerciseList() { const list = exStatsCache.filter(m => (!exFilter || m.name.toLowerCase().includes(exFilter.toLowerCase())) && m.sessions.some(x => inPeriod(x.date))); document.getElementById('pex-list').innerHTML = exListHtml(list); }
+function renderExerciseList() { renderExercises(); }
 function exListHtml(list) {
-  if (!list.length) return `<div class="td-sub" style="padding:12px 0">${exFilter ? 'Нічого не знайдено.' : 'За цей період вправ немає — оберіть довший період.'}</div>`;
+  if (!list.length) return `<div class="td-sub" style="padding:12px 0">${pf.ex.length || pf.types.length ? 'Обрані вправи не виконувались за цей період — оберіть довший період.' : 'За цей період вправ немає — оберіть довший період.'}</div>`;
   return list.map(m => {
     const vals = m.sessions.filter(s => inPeriod(s.date)).map(s => m.weighted ? s.maxKg : s.maxReps).filter(v => v > 0);
     const rec = m.weighted ? `рекорд ${fmtKg(m.record)} кг` : m.timed ? `найкраще ${m.record} ${timedUnitByName(m.name)}` : `рекорд ${m.record} пов.`;
     return `<div class="pv-ex" onclick="openExerciseDetail('${esc(m.key).replace(/'/g, "\\'")}')">${dtIcon(m.type, 32)}
       <div class="pv-ex-n"><b>${esc(m.name)}</b><span>${rec} · ${m.sessions.length} ${m.sessions.length === 1 ? 'раз' : m.sessions.length < 5 ? 'рази' : 'разів'}</span></div>
-      ${sparkline(vals, DT_COLOR[m.type])}<span class="pv-chev">›</span></div>`;
+      ${sparkline(vals, pf.ex.includes(m.key) ? SEL_COLORS[pf.ex.indexOf(m.key) % 6] : DT_COLOR[m.type])}<span class="pv-chev">›</span></div>`;
   }).join('');
 }
 function openExerciseDetail(key) {
@@ -7687,18 +7696,33 @@ function renderHistory() {
   else if (pf.types.length) titleBits.push(pf.types.map(t => DT_LABEL[t].toLowerCase()).join(', '));
 
   box.innerHTML = `${periodSegHtml()}
-    <div class="pf-chips">
-      <button class="pf-chip ${!pf.types.length && !pf.ex.length ? 'on' : ''}" onclick="clearPf()">Усі</button>
-      ${typesPresent.map(t => `<button class="pf-chip ${chipOn(t) ? 'on' : ''}" onclick="openPicker('${t}')">${dtIcon(t, 20)}${DT_LABEL[t]}<span class="pf-caret">▾</span></button>`).join('')}
-    </div>
-    ${pf.ex.length ? `<div class="pf-sel">${pf.ex.map((k, i) => `<span class="pf-sel-chip" style="border-color:${SEL_COLORS[i % 6]}55"><i style="background:${SEL_COLORS[i % 6]}"></i>${esc((all.find(m => m.key === k) || { name: k }).name)}<button onclick="removePfEx('${esc(k).replace(/'/g, "\\'")}')">✕</button></span>`).join('')}
-      <button class="pf-sel-add" onclick="openPicker(null)">＋ вправа</button></div>` : ''}
+    ${filterChipsHtml()}
     ${historySummaryHtml(wos, titleBits.join(' · '))}
     <div class="pf-seg sm"><button class="${pf.view === 'list' ? 'on' : ''}" onclick="pf.view='list';savePf();renderHistory()">Список</button><button class="${pf.view === 'sum' ? 'on' : ''}" onclick="pf.view='sum';savePf();renderHistory()">Підсумки</button></div>
     ${pf.view === 'list' ? historyListHtml(wos) : historySumHtml(wos)}`;
 }
-function clearPf() { pf.types = []; pf.ex = []; savePf(); renderHistory(); }
-function removePfEx(k) { pf.ex = pf.ex.filter(x => x !== k); savePf(); renderHistory(); }
+function filterChipsHtml() {
+  const all = performedExercises();
+  const typesPresent = ['pull', 'legs', 'push', 'cardio', 'star'].filter(t => (myHistory || []).some(w => workoutType(w) === t));
+  const chipOn = t => pf.types.includes(t) || pf.ex.some(k => typeOfKey(k) === t);
+  return `<div class="pf-chips">
+      <button class="pf-chip ${!pf.types.length && !pf.ex.length ? 'on' : ''}" onclick="clearPf()">Усі</button>
+      ${typesPresent.map(t => `<button class="pf-chip ${chipOn(t) ? 'on' : ''}" onclick="openPicker('${t}')">${dtIcon(t, 20)}${DT_LABEL[t]}<span class="pf-caret">▾</span></button>`).join('')}
+    </div>
+    ${pf.ex.length ? `<div class="pf-sel">${pf.ex.map((k, i) => `<span class="pf-sel-chip" style="border-color:${SEL_COLORS[i % 6]}55"><i style="background:${SEL_COLORS[i % 6]}"></i>${esc((all.find(m => m.key === k) || { name: k }).name)}<button onclick="removePfEx('${esc(k).replace(/'/g, "\\'")}')">✕</button></span>`).join('')}
+      <button class="pf-sel-add" onclick="openPicker(null)">＋ вправа</button></div>` : ''}`;
+}
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if (t && t.tagName === 'INPUT' && !t.closest('#auth-screen') && !t.hasAttribute('autocomplete')) t.setAttribute('autocomplete', 'off');
+});
+function rerenderProgress() {
+  const a = document.querySelector('.section.active');
+  if (!a) return;
+  if (a.id === 'pex') renderExercises(); else if (a.id === 'pov') renderOverview(); else renderHistory();
+}
+function clearPf() { pf.types = []; pf.ex = []; savePf(); rerenderProgress(); }
+function removePfEx(k) { pf.ex = pf.ex.filter(x => x !== k); savePf(); rerenderProgress(); }
 
 function selSetsOf(w) { return (w.workout_sets || []).filter(x => x.completed && pf.ex.includes(exKey(x.exercise_name))); }
 function historySummaryHtml(wos, title) {
@@ -7826,11 +7850,11 @@ function pickToggle(cb) {
   else pickerSel = pickerSel.filter(k => k !== cb.value);
   document.getElementById('pk-apply').textContent = 'Показати' + (pickerSel.length ? ` (${pickerSel.length})` : '');
 }
-function pickType(t) { pf.types = [t]; pf.ex = []; savePf(); closePicker(); renderHistory(); }
+function pickType(t) { pf.types = [t]; pf.ex = []; savePf(); closePicker(); rerenderProgress(); }
 function applyPicker() {
   pf.ex = [...pickerSel];
   pf.types = pf.ex.length ? [] : (pickerTypeOnly ? [pickerTypeOnly] : []);
-  savePf(); closePicker(); renderHistory();
+  savePf(); closePicker(); rerenderProgress();
 }
 function closePicker() { document.getElementById('picker').classList.add('hidden'); }
 
