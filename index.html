@@ -6145,7 +6145,7 @@ function renderToday() {
   renderReminders(prog);
   const main = document.getElementById('today-main');
   const weekBox = document.getElementById('today-week');
-  if (!prog) { main.innerHTML = programSetupHtml(); weekBox.innerHTML = ''; return; }
+  if (!prog) { main.innerHTML = programSetupHtml(); weekBox.innerHTML = ''; updateDayCount(); document.getElementById('ps-start').onchange = updateDayCount; return; }
 
   const today = todayMid();
   const pos = programPos(prog, today);
@@ -6260,18 +6260,30 @@ function programSetupHtml(prog) {
     ${prog ? '' : '<div class="td-sub" style="margin-bottom:12px">Вкажіть, коли стартуєте і в які дні тренуєтесь. Застосунок сам рахуватиме тиждень, фазу і день.</div>'}
     <label class="td-label">Дата старту (тиждень 1)</label>
     <input type="date" class="td-input" id="ps-start" value="${start}">
-    <label class="td-label">4 дні тренувань (А, Б, В, Г — по черзі від дня старту)</label>
-    <div class="td-chips" id="ps-days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="td-chip ${days.includes(d) ? 'on' : ''}" data-d="${d}" onclick="this.classList.toggle('on')">${WD[d]}</button>`).join('')}</div>
+    <label class="td-label">4 дні тренувань · <span id="ps-count">вибрано ${days.length} з 4</span></label>
+    <div class="td-chips" id="ps-days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="td-chip ${days.includes(d) ? 'on' : ''}" data-d="${d}" onclick="this.classList.toggle('on'); updateDayCount()">${WD[d]}</button>`).join('')}</div>
+    <div class="td-sub" id="ps-map"></div>
     <button class="td-btn" onclick="submitProgram()">Зберегти розклад</button>
     <div class="td-hint">Порада: між силовими днями — день відпочинку. Наприклад Нд/Вт/Чт/Сб.</div>
   </div>`;
+}
+function updateDayCount() {
+  const days = [...document.querySelectorAll('#ps-days .td-chip.on')].map(b => +b.dataset.d);
+  const c = document.getElementById('ps-count');
+  if (c) { c.textContent = `вибрано ${days.length} з 4`; c.style.color = days.length === 4 ? 'var(--green)' : '#ffb347'; }
+  const m = document.getElementById('ps-map');
+  const startEl = document.getElementById('ps-start');
+  if (!m || !startEl || !startEl.value) return;
+  if (days.length !== 4) { m.textContent = days.length < 4 ? `Виберіть ще ${4 - days.length} — по одному дню на А, Б, В, Г.` : `Забагато: залиште 4 дні.`; return; }
+  const ord = orderedDays({ start: startEl.value, days });
+  m.textContent = ord.map((d, i) => `${WD[d]} — День ${'АБВГ'[i]}`).join(' · ');
 }
 async function submitProgram() {
   const start = document.getElementById('ps-start').value;
   const days = [...document.querySelectorAll('#ps-days .td-chip.on')].map(b => +b.dataset.d);
   if (!start) { showToast('Вкажіть дату старту'); return; }
-  if (days.length !== 4) { showToast('Виберіть рівно 4 дні'); return; }
-  if (!days.includes(parseISO(start).getDay())) { showToast('День старту має бути одним із днів тренувань'); return; }
+  if (days.length !== 4) { showToast(`Вибрано ${days.length} дн. — потрібно рівно 4`); return; }
+  if (!days.includes(parseISO(start).getDay())) { showToast(`Дата старту — ${WD_FULL[parseISO(start).getDay()]}: позначте і цей день`); return; }
   if (await saveProgram(start, days)) { showToast('✓ Розклад збережено'); showMainSection('today'); }
 }
 
@@ -6379,6 +6391,8 @@ function renderSettings() {
       <div class="td-sub">${esc(currentUser?.email || '')}</div>
       <button class="td-btn ghost" onclick="authLogout()">Вийти</button>
     </div>`;
+  updateDayCount();
+  document.getElementById('ps-start').onchange = updateDayCount;
 }
 async function saveSettingsProfile() {
   const upd = {
